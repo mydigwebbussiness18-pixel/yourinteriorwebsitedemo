@@ -2,8 +2,8 @@
 
 @theme {
   --font-serif: "Cormorant Garamond", "Noto Serif Gujarati", "Noto Serif Devanagari", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", "Noto Sans Gujarati", "Noto Sans Devanagari", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Plus Jakarta Sans", "Hind Vadodara", "Hind", "Noto Sans Gujarati", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Hind Vadodara", "Hind", "Noto Sans Gujarati", "Noto Sans Devanagari", ui-monospace, SFMono-Regular, monospace;
 
   --color-ivory: #F5F0E8;
   --color-alabaster: #FFFFFF;
@@ -28,6 +28,10 @@
     overflow-x: clip;
     scrollbar-width: thin;
     scrollbar-color: rgba(169, 154, 137, 0.6) transparent;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-variant-ligatures: common-ligatures contextual;
+    font-synthesis-weight: none;
   }
 
   body {
@@ -35,31 +39,55 @@
     background-color: #F5F0E8;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, .font-editorial {
+  h1, h2, h3, h4, .font-editorial {
     font-family: var(--font-serif);
     text-wrap: balance;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
+}
 
-  /* Prevent excessive uppercase letter-spacing from breaking Indic ligatures/matras */
-  html[lang="gu"] .tracking-wider,
-  html[lang="gu"] .tracking-widest,
-  html[lang="gu"] [class*="tracking-["],
-  html[lang="hi"] .tracking-wider,
-  html[lang="hi"] .tracking-widest,
-  html[lang="hi"] [class*="tracking-["] {
-    letter-spacing: 0.015em;
-  }
+/* Multilingual Optical Typography Refinements (English · Gujarati · Hindi) */
+html[lang="en"] h1,
+html[lang="en"] h2 {
+  letter-spacing: -0.015em;
+}
 
-  html[lang="gu"] h1,
-  html[lang="gu"] h2,
-  html[lang="gu"] h3,
-  html[lang="hi"] h1,
-  html[lang="hi"] h2,
-  html[lang="hi"] h3 {
-    line-height: 1.24;
-  }
+html[lang="gu"] body,
+html[lang="hi"] body {
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+/* Preserve Indic conjuncts (જોડાક્ષર / संयुक्ताक्षर) when uppercase Latin tracking utilities are used */
+html[lang="gu"] .tracking-wider,
+html[lang="gu"] .tracking-widest,
+html[lang="gu"] [class*="tracking-["],
+html[lang="hi"] .tracking-wider,
+html[lang="hi"] .tracking-widest,
+html[lang="hi"] [class*="tracking-["] {
+  letter-spacing: 0.01em;
+}
+
+/* Prevent upper/lower Indic vowel matras from crowding or clipping in display headings */
+html[lang="gu"] h1,
+html[lang="gu"] h2,
+html[lang="hi"] h1,
+html[lang="hi"] h2 {
+  line-height: 1.28;
+}
+
+html[lang="gu"] h3,
+html[lang="gu"] h4,
+html[lang="hi"] h3,
+html[lang="hi"] h4 {
+  line-height: 1.36;
+}
+
+html[lang="gu"] p,
+html[lang="hi"] p {
+  line-height: 1.72;
 }
 
 .tabular-nums {
@@ -240,6 +268,26 @@
   transform: scale(1);
 }
 
+@keyframes whatsappPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.whatsapp-pulse-ring {
+  animation: whatsappPulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -280,5 +328,9 @@
     transform: none !important;
     transition: none !important;
     will-change: auto !important;
+  }
+  .whatsapp-pulse-ring {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

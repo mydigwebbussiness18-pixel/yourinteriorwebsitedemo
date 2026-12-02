@@ -108,7 +108,7 @@ export const en: TranslationSchema = {
       {
         label: 'Studio Hours',
         value: '9:30 AM – 7:30 PM',
-        detail: 'Direct: +91 81540 17555 · info@shilljadesignstudio.com',
+        detail: 'Direct: +91 8154017555 · info@shilljadesignstudio.com',
       },
     ],
   },
@@ -586,7 +586,7 @@ export const en: TranslationSchema = {
         question:
           'How can we book a consultation or share our property details with the studio?',
         answer:
-          'You can call or message +91 81540 17555 on WhatsApp, email info@shilljadesignstudio.com, or submit the Design Enquiry form below with your property location, space type, and approximate budget range to start a direct conversation with the studio.',
+          'You can call or message +91 8154017555 on WhatsApp, email info@shilljadesignstudio.com, or submit the Design Enquiry form below with your property location, space type, and approximate budget range to start a direct conversation with the studio.',
       },
     ],
   },
