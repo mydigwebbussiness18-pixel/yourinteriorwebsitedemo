@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { BUSINESS_INFO } from '../data/studioData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const Preloader: React.FC = () => {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setVisible(false);
-    }, 650);
+    }, 600);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -16,8 +19,8 @@ export const Preloader: React.FC = () => {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
-          className="fixed inset-0 z-[100] bg-[#181615] flex flex-col items-center justify-center px-6 pointer-events-none"
+          exit={{ opacity: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
+          className="fixed inset-0 z-[100] bg-[#20201E] flex flex-col items-center justify-center px-6 pointer-events-none"
           aria-hidden="true"
         >
           <motion.div
@@ -26,15 +29,23 @@ export const Preloader: React.FC = () => {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="text-center"
           >
-            <span className="font-serif text-3xl sm:text-4xl tracking-[0.22em] text-[#F7F4EF] font-medium block">
-              STUDIO ÉLÉGANCE
+            <img
+              src={BUSINESS_INFO.logoUrl}
+              alt="SHILLJA DESIGN STUDIO Logo"
+              className="w-24 h-24 rounded-xl object-cover border border-[#B89B68]/50 shadow-2xl mx-auto mb-5"
+            />
+            <span className="font-serif text-2xl sm:text-4xl tracking-[0.2em] text-[#F5F0E8] font-medium block">
+              SHILLJA DESIGN STUDIO
             </span>
-            <div className="mt-4 w-32 h-px bg-[#B89768]/40 mx-auto overflow-hidden">
+            <span className="text-[11px] tracking-[0.28em] uppercase text-[#B89B68] mt-2 block">
+              {t.preloader.subtitle}
+            </span>
+            <div className="mt-4 w-32 h-px bg-[#B89B68]/35 mx-auto overflow-hidden">
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: '0%' }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full h-full bg-[#D4B98C]"
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full h-full bg-[#B89B68]"
               />
             </div>
           </motion.div>

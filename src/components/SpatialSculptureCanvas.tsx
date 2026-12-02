@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, Eye, Sun, Moon, Layers } from 'lucide-react';
 import { afterDraw, detectSoftwareWebGL, disposeSceneResources } from '../utils/webglUtils';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type CameraPreset = 'overview' | 'louvers' | 'plinth';
 export type LightingMood = 'golden' | 'evening';
@@ -51,6 +52,7 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
   onPresetChange,
   onMoodChange,
 }) => {
+  const { t } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [wireframeMode, setWireframeMode] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
@@ -436,42 +438,44 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full h-[460px] sm:h-[520px] lg:h-[560px] rounded-xl overflow-hidden bg-[#181615] border border-[#2A2624]">
+    <div className="relative w-full h-[380px] sm:h-[470px] lg:h-[520px] xl:h-[560px] rounded-xl overflow-hidden bg-[#181615] border border-[#2A2624]">
       {/* Isolated WebGL mount container */}
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Top-Left Minimal Spec Label (No backdrop-filter over WebGL) */}
-      <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-center justify-between">
-        <div className="bg-[#181615]/85 border border-white/10 px-3.5 py-2 rounded-lg text-xs text-[#F7F4EF]">
-          <span className="font-mono text-[#D4B98C] mr-2">3D STUDY</span>
-          <span>Interactive Architectural Pavilion · Drag to Orbit</span>
+      <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 flex items-center justify-between">
+        <div className="bg-[#181615]/85 border border-white/10 px-3 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs text-[#F7F4EF] max-w-full leading-snug">
+          <span className="font-mono text-[#D4B98C] mr-2">
+            {t.visualization.studyTag}
+          </span>
+          <span>{t.visualization.canvasDragLabel}</span>
         </div>
       </div>
 
       {/* Collapsible Bottom Control Dock (Solid/RGBA surfaces, zero backdrop-filter) */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-2xl flex flex-col items-center pointer-events-none">
+      <div className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)] max-w-2xl flex flex-col items-center pointer-events-none">
         <button
           type="button"
           onClick={() => setDockCollapsed((prev) => !prev)}
-          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#181615]/90 border border-white/15 text-[11px] font-medium text-[#EAE3D8] hover:text-[#D4B98C] transition-colors whitespace-nowrap shrink-0"
+          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#181615]/90 border border-white/15 text-[11px] font-medium text-[#EAE3D8] hover:text-[#D4B98C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {dockCollapsed ? (
             <>
               <ChevronUp className="w-3.5 h-3.5" />
-              <span>Show 3D Controls</span>
+              <span>{t.visualization.showControls}</span>
             </>
           ) : (
             <>
               <ChevronDown className="w-3.5 h-3.5" />
-              <span>Hide Controls</span>
+              <span>{t.visualization.hideControls}</span>
             </>
           )}
         </button>
 
         {!dockCollapsed && (
-          <div className="pointer-events-auto w-full bg-[#181615]/92 border border-white/15 rounded-xl p-2 sm:p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+          <div className="pointer-events-auto w-full bg-[#181615]/92 border border-white/15 rounded-xl p-1.5 sm:p-2.5 flex flex-wrap items-center justify-center sm:justify-between gap-1.5 sm:gap-2 shadow-xl">
             {/* Camera Presets */}
-            <div className="flex items-center gap-1 flex-wrap">
+            <div className="flex items-center justify-center gap-1 flex-wrap max-w-full">
               {(Object.keys(CAMERA_PRESETS) as CameraPreset[]).map((key) => {
                 const isActive = activePreset === key;
                 return (
@@ -479,37 +483,37 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
                     key={key}
                     type="button"
                     onClick={() => onPresetChange(key)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
                         ? 'bg-[#B89768] text-[#181615]'
                         : 'text-[#EAE3D8]/80 hover:bg-white/10 hover:text-white'
                     }`}
                   >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>{CAMERA_PRESETS[key].label}</span>
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t.visualization.presets[key]}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Lighting & Wireframe Controls */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-full">
               <button
                 type="button"
                 onClick={() =>
                   onMoodChange(activeMood === 'golden' ? 'evening' : 'golden')
                 }
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/8 text-[#EAE3D8] hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium bg-white/8 text-[#EAE3D8] hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {activeMood === 'golden' ? (
                   <>
-                    <Sun className="w-3.5 h-3.5 text-[#D4B98C]" />
-                    <span>Golden Hour</span>
+                    <Sun className="w-3.5 h-3.5 text-[#D4B98C] shrink-0" />
+                    <span>{t.visualization.moods.golden}</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-3.5 h-3.5 text-[#D4B98C]" />
-                    <span>Evening Cove</span>
+                    <Moon className="w-3.5 h-3.5 text-[#D4B98C] shrink-0" />
+                    <span>{t.visualization.moods.evening}</span>
                   </>
                 )}
               </button>
@@ -517,14 +521,18 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
               <button
                 type="button"
                 onClick={() => setWireframeMode((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   wireframeMode
                     ? 'bg-[#D4B98C] text-[#181615]'
                     : 'bg-white/8 text-[#EAE3D8] hover:bg-white/15'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{wireframeMode ? 'Materials' : 'CAD Mesh'}</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {wireframeMode
+                    ? t.visualization.wireframeMaterials
+                    : t.visualization.wireframeCad}
+                </span>
               </button>
             </div>
           </div>

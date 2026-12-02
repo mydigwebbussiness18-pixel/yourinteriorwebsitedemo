@@ -4,376 +4,488 @@ import {
   Mail,
   MessageCircle,
   MapPin,
-  CheckCircle2,
-  ArrowRight,
   Clock,
+  ArrowRight,
+  ExternalLink,
+  CheckCircle2,
 } from 'lucide-react';
-import { SERVICES } from '../data/studioData';
+import { BUSINESS_INFO, SERVICES } from '../data/studioData';
+import { useLanguage } from '../i18n/LanguageContext';
+import { ScrollReveal } from './ScrollReveal';
 
 interface ContactSectionProps {
   preselectedProjectType: string;
 }
 
-const BUDGET_RANGES = [
-  '₹25 Lakhs – ₹50 Lakhs',
-  '₹50 Lakhs – ₹1 Crore',
-  '₹1 Crore – ₹2.5 Crores',
-  '₹2.5 Crores+',
-];
-
 export const ContactSection: React.FC<ContactSectionProps> = ({
   preselectedProjectType,
 }) => {
-  const [name, setName] = useState('');
+  const { t } = useLanguage();
+  const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [projectType, setProjectType] = useState('Residential Interior Design');
-  const [budget, setBudget] = useState(BUDGET_RANGES[1]);
+  const [projectTypeId, setProjectTypeId] = useState(SERVICES[0].id);
+  const [propertyLocation, setPropertyLocation] = useState('');
+  const [budgetIndex, setBudgetIndex] = useState(0);
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [preparedWhatsAppUrl, setPreparedWhatsAppUrl] = useState('');
+  const [preparedPreview, setPreparedPreview] = useState('');
 
   useEffect(() => {
     if (preselectedProjectType) {
-      setProjectType(preselectedProjectType);
-      setSubmitted(false);
+      const byId = SERVICES.find((s) => s.id === preselectedProjectType);
+      const byTitle = SERVICES.find((s) => s.title === preselectedProjectType);
+      if (byId) {
+        setProjectTypeId(byId.id);
+      } else if (byTitle) {
+        setProjectTypeId(byTitle.id);
+      }
+      setPreparedWhatsAppUrl('');
     }
   }, [preselectedProjectType]);
+
+  const selectedServiceLabel =
+    t.services.items[projectTypeId]?.title ??
+    SERVICES.find((s) => s.id === projectTypeId)?.title ??
+    SERVICES[0].title;
+
+  const selectedBudgetLabel =
+    t.contact.budgetOptions[budgetIndex] ?? t.contact.budgetOptions[0];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
-    const trimmedName = name.trim();
-    const trimmedPhone = phone.trim();
-    const trimmedEmail = email.trim();
+    const cleanName = fullName.trim();
+    const cleanPhone = phone.trim();
+    const cleanEmail = email.trim();
+    const cleanLocation = propertyLocation.trim();
+    const cleanMessage = message.trim();
 
-    if (trimmedName.length < 2) {
-      setErrorMsg('Please enter your full name.');
+    if (cleanName.length < 2) {
+      setErrorMsg(t.contact.errors.name);
       return;
     }
-    if (!/^[+\d\s()-]{7,18}$/.test(trimmedPhone)) {
-      setErrorMsg('Please enter a valid contact phone number.');
+    if (!/^[+\d\s()-]{7,18}$/.test(cleanPhone)) {
+      setErrorMsg(t.contact.errors.phone);
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setErrorMsg('Please enter a valid email address.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg(t.contact.errors.email);
+      return;
+    }
+    if (cleanLocation.length < 2) {
+      setErrorMsg(t.contact.errors.location);
       return;
     }
 
-    setSubmitted(true);
-  };
+    const formattedText = [
+      t.contact.whatsappGreeting,
+      t.contact.whatsappEnquiryIntro,
+      ``,
+      `• ${t.contact.whatsappFields.name}: ${cleanName}`,
+      `• ${t.contact.whatsappFields.phone}: ${cleanPhone}`,
+      `• ${t.contact.whatsappFields.email}: ${cleanEmail}`,
+      `• ${t.contact.whatsappFields.projectType}: ${selectedServiceLabel}`,
+      `• ${t.contact.whatsappFields.location}: ${cleanLocation}`,
+      `• ${t.contact.whatsappFields.budget}: ${selectedBudgetLabel}`,
+      `• ${t.contact.whatsappFields.message}: ${
+        cleanMessage || t.contact.whatsappDefaultMessage
+      }`,
+    ].join('\n');
 
-  const resetForm = () => {
-    setName('');
-    setPhone('');
-    setEmail('');
-    setMessage('');
-    setErrorMsg('');
-    setSubmitted(false);
+    const waUrl = `https://wa.me/${BUSINESS_INFO.whatsappDigits}?text=${encodeURIComponent(
+      formattedText
+    )}`;
+
+    setPreparedPreview(formattedText);
+    setPreparedWhatsAppUrl(waUrl);
+
+    const anchor = document.createElement('a');
+    anchor.href = waUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-28 bg-[#F7F4EF] text-[#181615]">
+    <section
+      id="contact"
+      className="py-20 sm:py-28 bg-[#F5F0E8] text-[#20201E] overflow-x-clip"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Studio Info, Direct Action Buttons & Architectural Map */}
-          <div className="lg:col-span-5 space-y-8">
+          {/* Left Column: Verified Business Details & Direct Channels */}
+          <ScrollReveal variant="fade-right" duration={0.7} className="lg:col-span-5 min-w-0 space-y-8">
             <div>
-              <p className="text-xs tracking-[0.2em] uppercase text-[#8A6D43] font-semibold mb-3">
-                Private Consultation
+              <p className="text-xs tracking-[0.2em] uppercase text-[#B89B68] font-semibold mb-3">
+                {t.contact.eyebrow}
               </p>
-              <h2 className="font-serif text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.1] tracking-tight font-medium text-[#181615] mb-4">
-                Begin a Conversation With Our Studio
+              <h2 className="font-serif text-[clamp(2rem,3.6vw,3.3rem)] leading-[1.08] tracking-tight font-medium text-[#20201E] mb-4">
+                {t.contact.title}
               </h2>
-              <p className="text-sm sm:text-base text-[#4A433D] leading-relaxed">
-                Share your floorplan, timeline, and aspirations. Our principal
-                architects respond within one business day to schedule a private
-                atelier or virtual briefing.
+              <p className="text-base text-[#20201E]/80 leading-relaxed">
+                {t.contact.subtitle}
               </p>
             </div>
 
-            {/* Direct Contact Action Buttons */}
+            {/* Verified Studio Details */}
+            <div className="bg-[#FFFFFF] border border-[#D8C9B5] rounded-xl p-6 space-y-5">
+              <div>
+                <p className="text-xs uppercase tracking-wider text-[#B89B68] font-semibold mb-1">
+                  {t.contact.studioLabel}
+                </p>
+                <p className="font-serif text-xl font-medium text-[#20201E]">
+                  {BUSINESS_INFO.name}
+                </p>
+                <p className="text-xs text-[#A99A89]">
+                  {t.contact.categoryLabel} · {t.contact.founderRoleLabel}:{' '}
+                  <a
+                    href={BUSINESS_INFO.founderInstagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#20201E] font-medium hover:text-[#B89B68] transition-colors underline decoration-[#D8C9B5] underline-offset-2"
+                  >
+                    {BUSINESS_INFO.founder} ({BUSINESS_INFO.founderInstagramHandle})
+                  </a>
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#D8C9B5] space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-[#B89B68] shrink-0 mt-1" />
+                  <div>
+                    <p className="font-medium text-[#20201E]">
+                      {t.contact.addressLabel}
+                    </p>
+                    <p className="text-xs text-[#20201E]/75 leading-relaxed mt-0.5">
+                      {t.contact.addressValue}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-[#B89B68] shrink-0 mt-1" />
+                  <div className="min-w-0">
+                    <p className="font-medium text-[#20201E]">
+                      {t.contact.emailLabel}
+                    </p>
+                    <div className="flex flex-col gap-0.5 mt-0.5">
+                      <a
+                        href={BUSINESS_INFO.emailHref}
+                        className="text-xs text-[#20201E]/85 font-medium hover:text-[#B89B68] transition-colors break-all"
+                      >
+                        {BUSINESS_INFO.email}
+                      </a>
+                      <a
+                        href={BUSINESS_INFO.secondaryEmailHref}
+                        className="text-xs text-[#20201E]/70 hover:text-[#B89B68] transition-colors break-all"
+                      >
+                        {BUSINESS_INFO.secondaryEmail}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="w-4 h-4 text-[#B89B68] shrink-0 mt-1" />
+                  <div>
+                    <p className="font-medium text-[#20201E]">
+                      {t.contact.hoursLabel}
+                    </p>
+                    <p className="text-xs text-[#20201E]/75 mt-0.5 tabular-nums">
+                      {BUSINESS_INFO.businessHours}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Direct Action Buttons */}
             <div className="space-y-3">
               <a
-                href="https://wa.me/919820000000?text=Hello%20Studio%20Elegance%2C%20I%20would%20like%20to%20schedule%20an%20interior%20design%20consultation."
+                href={`https://wa.me/${BUSINESS_INFO.whatsappDigits}?text=${encodeURIComponent(
+                  t.contact.whatsappDirectInquiry
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-between px-5 py-3.5 rounded-lg bg-[#181615] text-[#FAF8F5] hover:bg-[#4A3728] transition-colors text-sm font-medium"
+                className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 rounded-lg bg-[#20201E] text-[#FFFFFF] hover:bg-[#B89B68] hover:text-[#20201E] transition-colors text-sm font-semibold"
               >
-                <span className="inline-flex items-center gap-3">
-                  <MessageCircle className="w-4 h-4 text-[#D4B98C]" />
-                  <span>WhatsApp Consultation</span>
+                <span className="inline-flex items-center gap-3 min-w-0">
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span className="break-words">
+                    {t.contact.whatsappBtnLabel} ({BUSINESS_INFO.phoneDisplay})
+                  </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[#D4B98C]" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </a>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
-                  href="tel:+919820000000"
-                  className="flex items-center gap-3 px-4 py-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2DAD0] hover:border-[#B89768] text-[#181615] transition-colors text-sm font-medium"
+                  href={BUSINESS_INFO.phoneHref}
+                  className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#FFFFFF] border border-[#D8C9B5] hover:border-[#B89B68] text-[#20201E] transition-colors text-xs font-semibold uppercase tracking-wider"
                 >
-                  <Phone className="w-4 h-4 text-[#8A6D43] shrink-0" />
-                  <span className="truncate">+91 98200 00000</span>
+                  <Phone className="w-4 h-4 text-[#B89B68] shrink-0" />
+                  <span className="tabular-nums">{BUSINESS_INFO.phoneDisplay}</span>
                 </a>
 
                 <a
-                  href="mailto:atelier@studioelegance.demo"
-                  className="flex items-center gap-3 px-4 py-3.5 rounded-lg bg-[#FAF8F5] border border-[#E2DAD0] hover:border-[#B89768] text-[#181615] transition-colors text-sm font-medium"
+                  href={BUSINESS_INFO.emailHref}
+                  className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#FFFFFF] border border-[#D8C9B5] hover:border-[#B89B68] text-[#20201E] transition-colors text-xs font-semibold uppercase tracking-wider text-center"
                 >
-                  <Mail className="w-4 h-4 text-[#8A6D43] shrink-0" />
-                  <span className="truncate">atelier@studioelegance.demo</span>
+                  <Mail className="w-4 h-4 text-[#B89B68] shrink-0" />
+                  <span>{t.contact.emailStudioBtn}</span>
                 </a>
               </div>
-            </div>
 
-            {/* Studio Locations & Hours */}
-            <div className="pt-6 border-t border-[#E2DAD0] grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
-              <div>
-                <div className="flex items-center gap-2 font-semibold text-[#181615] mb-1">
-                  <MapPin className="w-4 h-4 text-[#8A6D43]" />
-                  <span>Mumbai Atelier (Demo)</span>
-                </div>
-                <p className="text-xs text-[#6E655E] leading-relaxed">
-                  Level 14, Sea Face Pavilion, Worli, Mumbai 400018
-                </p>
-              </div>
-              <div>
-                <div className="flex items-center gap-2 font-semibold text-[#181615] mb-1">
-                  <Clock className="w-4 h-4 text-[#8A6D43]" />
-                  <span>Studio Hours</span>
-                </div>
-                <p className="text-xs text-[#6E655E] leading-relaxed">
-                  Mon – Sat · 10:00 AM – 7:00 PM (By Appointment)
-                </p>
-              </div>
-            </div>
-
-            {/* Architectural Google Maps Location Placeholder Card */}
-            <div className="relative rounded-xl overflow-hidden border border-[#E2DAD0] bg-[#EFEAE1] h-52">
-              <svg
-                className="w-full h-full"
-                viewBox="0 0 480 220"
-                preserveAspectRatio="xMidYMid slice"
-                aria-label="Architectural map preview of Worli Sea Face Studio"
-              >
-                <rect width="480" height="220" fill="#EFEAE1" />
-                {/* Subtle coastline & urban grid */}
-                <path
-                  d="M 0 180 Q 110 140 185 110 T 340 30 L 0 0 Z"
-                  fill="#E5DDD0"
-                />
-                <g stroke="#D5CBBD" strokeWidth="1.2" fill="none">
-                  <line x1="120" y1="0" x2="220" y2="220" />
-                  <line x1="210" y1="0" x2="310" y2="220" />
-                  <line x1="0" y1="75" x2="480" y2="95" />
-                  <line x1="0" y1="145" x2="480" y2="155" />
-                  <circle cx="255" cy="112" r="38" strokeDasharray="3 3" stroke="#B89768" />
-                </g>
-                {/* Studio Pin */}
-                <circle cx="255" cy="112" r="14" fill="#181615" />
-                <circle cx="255" cy="112" r="5" fill="#D4B98C" />
-              </svg>
-
-              <div className="absolute inset-x-3 bottom-3 bg-[#FAF8F5]/95 border border-[#E2DAD0] rounded-lg px-4 py-2.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#181615]">
-                    Studio Élégance · Worli Sea Face
-                  </p>
-                  <p className="text-[11px] text-[#6E655E]">
-                    Interactive Map Placeholder · Mumbai, India
-                  </p>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
-                  href="https://maps.google.com/?q=Worli+Sea+Face+Mumbai"
+                  href={BUSINESS_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-[#8A6D43] hover:text-[#181615] whitespace-nowrap shrink-0"
+                  className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#FFFFFF] border border-[#D8C9B5] hover:border-[#B89B68] text-[#20201E] transition-colors text-xs font-semibold uppercase tracking-wider text-center"
                 >
-                  Open Maps
+                  <span>{t.contact.instagramBtn}</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#B89B68] shrink-0" />
+                </a>
+
+                <a
+                  href={BUSINESS_INFO.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-lg bg-[#FFFFFF] border border-[#D8C9B5] hover:border-[#B89B68] text-[#20201E] transition-colors text-xs font-semibold uppercase tracking-wider text-center"
+                >
+                  <span>{t.contact.facebookBtn}</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#B89B68] shrink-0" />
                 </a>
               </div>
+
+              <a
+                href={BUSINESS_INFO.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 rounded-lg bg-[#FFFFFF] border border-[#D8C9B5] hover:border-[#B89B68] text-[#20201E] transition-colors text-xs font-semibold uppercase tracking-wider"
+              >
+                <span className="inline-flex items-center gap-2.5 min-w-0">
+                  <MapPin className="w-4 h-4 text-[#B89B68] shrink-0" />
+                  <span className="break-words">{t.contact.googleMapsBtn}</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#B89B68] shrink-0" />
+              </a>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Right Column: Consultation Request Form */}
-          <div className="lg:col-span-7 bg-[#FAF8F5] border border-[#E2DAD0] rounded-xl p-6 sm:p-10">
-            {submitted ? (
-              <div className="py-12 text-center max-w-md mx-auto">
-                <div className="w-14 h-14 rounded-full bg-[#EFEAE1] border border-[#B89768] text-[#8A6D43] flex items-center justify-center mx-auto mb-5">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h3 className="font-serif text-3xl font-medium text-[#181615] mb-3">
-                  Consultation Request Received
+          {/* Right Column: WhatsApp-Connected Enquiry Form */}
+          <ScrollReveal
+            variant="fade-left"
+            duration={0.75}
+            delay={100}
+            className="lg:col-span-7 min-w-0 bg-[#FFFFFF] border border-[#D8C9B5] rounded-xl p-5 sm:p-10"
+          >
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="mb-6">
+                <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#20201E] mb-1.5">
+                  {t.contact.formTitle}
                 </h3>
-                <p className="text-sm text-[#4A433D] leading-relaxed mb-6">
-                  Thank you, <strong className="text-[#181615]">{name}</strong>.
-                  Our senior design desk has logged your inquiry for{' '}
-                  <strong className="text-[#181615]">{projectType}</strong> (
-                  {budget}) and will contact you shortly.
+                <p className="text-xs text-[#A99A89]">
+                  {t.contact.formSubtitleBeforePhone}
+                  {BUSINESS_INFO.phoneDisplay}
+                  {t.contact.formSubtitleAfterPhone}
                 </p>
-                <p className="text-xs text-[#6E655E] mb-6">
-                  Note: This is a presentation demonstration form; no personal data
-                  is transmitted externally.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="px-6 py-3 bg-[#181615] text-[#FAF8F5] text-xs font-semibold uppercase tracking-wider rounded-md hover:bg-[#4A3728] transition-colors cursor-pointer"
-                >
-                  Submit Another Inquiry
-                </button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                <div className="mb-6">
-                  <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#181615] mb-1">
-                    Request a Design Consultation
-                  </h3>
-                  <p className="text-xs text-[#6E655E]">
-                    Complimentary initial spatial review for residential and commercial commissions.
-                  </p>
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-lg bg-[#FDF2F2] border border-[#E5B4B4] text-xs font-medium text-[#8B2626]"
+                >
+                  {errorMsg}
                 </div>
+              )}
 
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="p-3.5 rounded-lg bg-[#FDF2F2] border border-[#E5B4B4] text-xs font-medium text-[#8B2626]"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="enquiry-name"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
                   >
-                    {errorMsg}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
-                    >
-                      Full Name *
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Ananya Deshmukh"
-                      className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] placeholder:text-[#9A9086] focus:outline-none focus:border-[#B89768]"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-phone"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
-                    >
-                      Phone Number *
-                    </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98200 00000"
-                      className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] placeholder:text-[#9A9086] focus:outline-none focus:border-[#B89768]"
-                    />
-                  </div>
+                    {t.contact.labels.fullName}
+                  </label>
+                  <input
+                    id="enquiry-name"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={t.contact.placeholders.fullName}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] placeholder:text-[#A99A89] focus:outline-none focus:border-[#B89B68]"
+                  />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
+                    htmlFor="enquiry-phone"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
                   >
-                    Email Address *
+                    {t.contact.labels.phone}
                   </label>
                   <input
-                    id="contact-email"
+                    id="enquiry-phone"
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder={t.contact.placeholders.phone}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] placeholder:text-[#A99A89] focus:outline-none focus:border-[#B89B68]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="enquiry-email"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
+                  >
+                    {t.contact.labels.email}
+                  </label>
+                  <input
+                    id="enquiry-email"
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] placeholder:text-[#9A9086] focus:outline-none focus:border-[#B89768]"
+                    placeholder={t.contact.placeholders.email}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] placeholder:text-[#A99A89] focus:outline-none focus:border-[#B89B68]"
                   />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="contact-project-type"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
-                    >
-                      Project Type
-                    </label>
-                    <select
-                      id="contact-project-type"
-                      value={projectType}
-                      onChange={(e) => setProjectType(e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] focus:outline-none focus:border-[#B89768]"
-                    >
-                      {SERVICES.map((s) => (
-                        <option key={s.id} value={s.title}>
-                          {s.title}
-                        </option>
-                      ))}
-                      <option value="Custom Architectural Project">
-                        Custom Architectural Project
-                      </option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="contact-budget"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
-                    >
-                      Budget Range
-                    </label>
-                    <select
-                      id="contact-budget"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] focus:outline-none focus:border-[#B89768]"
-                    >
-                      {BUDGET_RANGES.map((range) => (
-                        <option key={range} value={range}>
-                          {range}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
                 </div>
 
                 <div>
                   <label
-                    htmlFor="contact-message"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#4A433D] mb-2"
+                    htmlFor="enquiry-location"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
                   >
-                    Project Brief & Timeline
+                    {t.contact.labels.location}
                   </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share property location, approximate sq. ft., and preferred handover timeline..."
-                    className="w-full px-4 py-3 rounded-lg bg-[#F7F4EF] border border-[#D7CEC2] text-sm text-[#181615] placeholder:text-[#9A9086] focus:outline-none focus:border-[#B89768] resize-y"
+                  <input
+                    id="enquiry-location"
+                    type="text"
+                    required
+                    value={propertyLocation}
+                    onChange={(e) => setPropertyLocation(e.target.value)}
+                    placeholder={t.contact.placeholders.location}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] placeholder:text-[#A99A89] focus:outline-none focus:border-[#B89B68]"
                   />
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-[#181615] hover:bg-[#4A3728] text-[#FAF8F5] text-xs font-semibold tracking-wider uppercase rounded-lg transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B89768]"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="enquiry-project-type"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
+                  >
+                    {t.contact.labels.projectType}
+                  </label>
+                  <select
+                    id="enquiry-project-type"
+                    value={projectTypeId}
+                    onChange={(e) => setProjectTypeId(e.target.value)}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] focus:outline-none focus:border-[#B89B68]"
+                  >
+                    {SERVICES.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {t.services.items[s.id]?.title ?? s.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="enquiry-budget"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
+                  >
+                    {t.contact.labels.budget}
+                  </label>
+                  <select
+                    id="enquiry-budget"
+                    value={budgetIndex}
+                    onChange={(e) => setBudgetIndex(Number(e.target.value))}
+                    className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] focus:outline-none focus:border-[#B89B68]"
+                  >
+                    {t.contact.budgetOptions.map((range, idx) => (
+                      <option key={range} value={idx}>
+                        {range}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="enquiry-message"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#20201E]/80 mb-2"
                 >
-                  <span>Schedule Free Consultation</span>
-                  <ArrowRight className="w-4 h-4 text-[#D4B98C]" />
-                </button>
-              </form>
-            )}
-          </div>
+                  {t.contact.labels.message}
+                </label>
+                <textarea
+                  id="enquiry-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={t.contact.placeholders.message}
+                  className="w-full px-4 py-3 rounded-lg bg-[#F5F0E8]/60 border border-[#D8C9B5] text-base sm:text-sm text-[#20201E] placeholder:text-[#A99A89] focus:outline-none focus:border-[#B89B68] resize-y"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-4 bg-[#20201E] hover:bg-[#B89B68] text-[#FFFFFF] hover:text-[#20201E] text-xs font-semibold tracking-wider uppercase rounded-lg transition-colors duration-200 whitespace-normal text-center leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B89B68]"
+              >
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>{t.contact.submitBtn}</span>
+              </button>
+
+              {preparedWhatsAppUrl && (
+                <div className="mt-5 p-4 sm:p-5 rounded-xl bg-[#F5F0E8] border border-[#B89B68] space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-[#B89B68] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#20201E]">
+                        {t.contact.preparedTitle}
+                      </p>
+                      <p className="text-xs text-[#20201E]/75 leading-relaxed mt-0.5">
+                        {t.contact.preparedDescBeforePhone}
+                        <strong className="tabular-nums">
+                          {BUSINESS_INFO.phoneDisplay}
+                        </strong>
+                        {t.contact.preparedDescAfterPhone}
+                      </p>
+                    </div>
+                  </div>
+
+                  <pre className="text-[11px] font-mono bg-[#FFFFFF] border border-[#D8C9B5] rounded-lg p-3 whitespace-pre-wrap break-words overflow-x-auto max-w-full text-[#20201E]/85">
+                    {preparedPreview}
+                  </pre>
+
+                  <a
+                    href={preparedWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#20201E] hover:bg-[#B89B68] text-[#FFFFFF] hover:text-[#20201E] text-xs font-semibold uppercase tracking-wider rounded-md transition-colors whitespace-normal sm:whitespace-nowrap text-center"
+                  >
+                    <span>{t.contact.openWhatsappBtn}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                </div>
+              )}
+            </form>
+          </ScrollReveal>
         </div>
       </div>
     </section>

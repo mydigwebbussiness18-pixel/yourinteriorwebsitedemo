@@ -1,7 +1,54 @@
-export interface StatItem {
-  value: number;
-  suffix: string;
+export const BUSINESS_INFO = {
+  name: 'SHILLJA DESIGN STUDIO',
+  founder: 'Ayush Chaudhary',
+  founderRole: 'Founder & Designer',
+  founderInstagramUrl: 'https://www.instagram.com/ayushpatel1002/',
+  founderInstagramHandle: '@ayushpatel1002',
+  category: 'Architect & Interior Designer',
+  address:
+    'Adani, Near Vaishnodevi Circle, Shantigram, Ahmedabad, Gujarat – 382501, India',
+  shortAddress: 'Adani, Near Vaishnodevi Circle, Shantigram, Ahmedabad',
+  cityState: 'Ahmedabad, Gujarat – 382501',
+  phoneDisplay: '+91 81540 17555',
+  phoneHref: 'tel:+918154017555',
+  whatsappDigits: '918154017555',
+  email: 'info@shilljadesignstudio.com',
+  emailHref: 'mailto:info@shilljadesignstudio.com',
+  secondaryEmail: 'Shilljadesignstudio@gmail.com',
+  secondaryEmailHref: 'mailto:Shilljadesignstudio@gmail.com',
+  instagramUrl: 'https://www.instagram.com/shilljadesignstudio/',
+  instagramHandle: '@shilljadesignstudio',
+  facebookUrl:
+    'https://www.facebook.com/1264333210107702?ref=PROFILE_EDIT_xav_ig_profile_page_web',
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=SHILLJA+DESIGN+STUDIO+Adani+Near+Vaishnodevi+Circle+Shantigram+Ahmedabad+Gujarat+382501',
+  googleRating: '5.0',
+  googleReviewCount: 32,
+  businessHours: '9:30 AM – 7:30 PM',
+  logoUrl: '/assets/aistudio/image_559857ea.png',
+} as const;
+
+export const STUDIO_ASSETS = {
+  brandCard: '/assets/aistudio/image_ab7c3d07.png', // 16:9
+  founderPhoto: '/assets/aistudio/image_afde45a9.png', // 1:1 Founder portrait
+  servicesBoard: '/assets/aistudio/image_c05de8b3.png', // 4:5
+  sampadSlide1: '/assets/aistudio/image_a46da289.png', // 4:5 (01/05)
+  sampadSlide2: '/assets/aistudio/image_149128fe.png', // 4:5 (02/05)
+  sampadSlide3: '/assets/aistudio/image_272c6715.png', // 4:5 (03/05)
+  sampadSlide4: '/assets/aistudio/image_da997436.png', // 4:5 (04/05)
+  sampadSlide5: '/assets/aistudio/image_24c5e189.png', // 4:5 (05/05)
+  sampadSiteExecution: '/assets/aistudio/image_70cfc443.png', // 3:4 (Site carpentry progress)
+  satyamSkylineWip: '/assets/aistudio/image_03bf917b.png', // 4:5 (Satyam Skyline WIP)
+  renderLivingMandir: '/assets/aistudio/image_02f71755.png', // 16:9
+  renderLivingBedroom: '/assets/aistudio/image_9e70d0dc.png', // 16:9
+  renderLivingKitchen: '/assets/aistudio/image_6cffd3e2.png', // 16:9
+  renderWaveBedroom: '/assets/aistudio/image_3a09f4aa.png', // 16:9
+  renderModularKitchen: '/assets/aistudio/image_a519eaec.png', // 16:9
+} as const;
+
+export interface StudioHighlight {
   label: string;
+  value: string;
   detail: string;
 }
 
@@ -13,38 +60,70 @@ export interface ServiceItem {
   description: string;
   deliverables: string[];
   image?: string;
-  imagePosition?: string;
-  blueprintVariant?: 'villa' | 'apartment' | 'turnkey';
+  hasTextOverlay?: boolean;
+  aspectRatio?: '16/9' | '4/5' | '4/3';
+  blueprintVariant?:
+    | 'villa'
+    | 'apartment'
+    | 'turnkey'
+    | 'commercial-atrium';
 }
 
 export type PortfolioCategory =
   | 'All Projects'
   | 'Residential'
-  | 'Commercial'
-  | 'Kitchen'
+  | 'Living Room'
   | 'Bedroom'
-  | 'Living Room';
+  | 'Kitchen'
+  | 'Commercial'
+  | 'Architecture';
 
 export interface PortfolioProject {
   id: string;
   title: string;
   primaryCategory: Exclude<PortfolioCategory, 'All Projects'>;
   categories: Exclude<PortfolioCategory, 'All Projects'>[];
-  location: string;
-  area: string;
-  year: string;
+  statusLabel: string;
   summary: string;
+  designConcept: string;
   materials: string[];
   image?: string;
   imageAlt: string;
+  hasTextOverlay?: boolean;
+  aspectRatio?: '16/9' | '4/5' | '3/4' | '4/3';
+  galleryImages?: { src: string; alt: string; hasTextOverlay?: boolean }[];
   blueprintVariant?: 'apartment-3bhk' | 'commercial-atrium';
-  featured?: boolean;
+}
+
+export interface BeforeAfterProject {
+  id: string;
+  title: string;
+  spaceType: string;
+  description: string;
+  isGenuineSitePair: boolean;
+  beforeLabel: string;
+  afterLabel: string;
+  beforeImage?: string;
+  beforeImageAlt?: string;
+  beforeVariant?: 'living-shell' | 'bedroom-shell' | 'kitchen-shell' | 'office-shell';
+  afterImage: string;
+  afterImageAlt: string;
+  aspectRatio: '4/5' | '16/9';
+}
+
+export interface VisualizationConcept {
+  id: string;
+  title: string;
+  category: string;
+  conceptNote: string;
+  image: string;
+  imageAlt: string;
+  aspectRatio: '16/9' | '4/5';
 }
 
 export interface ProcessStep {
   step: string;
   title: string;
-  duration: string;
   description: string;
   cameraPreset: 'overview' | 'louvers' | 'plinth';
   lightingMood: 'golden' | 'evening';
@@ -54,18 +133,7 @@ export interface WhyChooseItem {
   index: string;
   title: string;
   description: string;
-  metric: string;
-}
-
-export interface TestimonialItem {
-  id: string;
-  name: string;
-  initials: string;
-  role: string;
-  projectType: string;
-  location: string;
-  quote: string;
-  outcome: string;
+  iconName: 'compass' | 'userCheck' | 'layers' | 'scale' | 'sparkles' | 'award';
 }
 
 export const IMAGES = {
@@ -77,30 +145,26 @@ export const IMAGES = {
   diningApartment: '/src/assets/images/elegant_dining_apartment_1795880717550.jpg',
 } as const;
 
-export const STUDIO_STATS: StatItem[] = [
+export const STUDIO_HIGHLIGHTS: StudioHighlight[] = [
   {
-    value: 150,
-    suffix: '+',
-    label: 'Projects Completed',
-    detail: 'Private residences & flagship commercial spaces',
+    label: 'Founder & Designer',
+    value: 'Ayush Chaudhary',
+    detail: 'Principal Architect & Interior Designer · @ayushpatel1002',
   },
   {
-    value: 10,
-    suffix: '+',
-    label: 'Years Experience',
-    detail: 'Architectural mastery across India & Dubai',
+    label: 'Studio Location',
+    value: 'Shantigram, Ahmedabad',
+    detail: 'Adani, Near Vaishnodevi Circle, Gujarat – 382501',
   },
   {
-    value: 120,
-    suffix: '+',
-    label: 'Happy Clients',
-    detail: 'Multi-generational homes & executive suites',
+    label: 'Google Business Profile',
+    value: '5.0 ★ · 32 Reviews',
+    detail: 'Listed client rating on Google Business Profile',
   },
   {
-    value: 25,
-    suffix: '+',
-    label: 'Design Awards',
-    detail: 'Recognized for spatial craft & materiality',
+    label: 'Studio Hours',
+    value: '9:30 AM – 7:30 PM',
+    detail: 'Direct: +91 81540 17555 · info@shilljadesignstudio.com',
   },
 ];
 
@@ -109,216 +173,398 @@ export const SERVICES: ServiceItem[] = [
     id: 'residential-interior',
     index: '01',
     title: 'Residential Interior Design',
-    category: 'Bespoke Homes',
+    category: 'Core Studio Offering',
     description:
-      'Holistic spatial storytelling tailored to your daily rituals—balancing natural daylight, tactile stone, and quiet architectural proportion.',
-    deliverables: ['Spatial Flow Planning', 'Custom Millwork', 'Curated Art & Lighting'],
-    image: IMAGES.diningApartment,
+      'Complete interior architecture for residences and apartments—combining warm textures, custom storage, and calm spatial proportion.',
+    deliverables: ['Design Consulting', 'Turnkey Execution', 'Custom Joinery'],
+    image: STUDIO_ASSETS.sampadSlide5,
+    hasTextOverlay: true,
+    aspectRatio: '4/5',
   },
   {
-    id: 'luxury-villa',
+    id: 'living-room-design',
     index: '02',
-    title: 'Luxury Villa Design',
-    category: 'Estate Architecture',
+    title: 'Living Room Design',
+    category: 'Studio Visualization & Execution',
     description:
-      'Grand indoor-outdoor sanctuaries anchored by double-height volumes, travertine courtyards, and handcrafted timber ceilings.',
-    deliverables: ['Double-Height Volumes', 'Courtyard Integration', 'Bespoke Stonework'],
-    image: IMAGES.villaCourtyard,
+      'Inviting living spaces featuring custom TV feature walls, integrated mandir niches, layered ceiling lighting, and bespoke seating layouts.',
+    deliverables: ['TV & Feature Walls', 'Mandir Integration', 'Lighting Layouts'],
+    image: STUDIO_ASSETS.renderLivingMandir,
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
   },
   {
-    id: 'modern-apartment',
+    id: 'bedroom-interior',
     index: '03',
-    title: 'Modern Apartment Interiors',
-    category: 'Urban Sanctuaries',
+    title: 'Bedroom Interior Design',
+    category: 'Completed Studio Case Study',
     description:
-      'Transforming high-rise residences into serene, clutter-free retreats with concealed storage, acoustic warmth, and panoramic framing.',
-    deliverables: ['3BHK & Penthouse Layouts', 'Acoustic Finishes', 'Smart Lighting Scenes'],
-    blueprintVariant: 'apartment',
-  },
-  {
-    id: 'commercial-interior',
-    index: '04',
-    title: 'Commercial Interior Design',
-    category: 'Hospitality & Retail',
-    description:
-      'Memorable flagship boutiques, private lounges, and architectural galleries engineered to elevate brand stature and guest immersion.',
-    deliverables: ['Brand Spatial Identity', 'Experiential Lighting', 'Durable Luxury Surfaces'],
-    blueprintVariant: 'villa',
-  },
-  {
-    id: 'office-interior',
-    index: '05',
-    title: 'Office Interior Design',
-    category: 'Executive Workspaces',
-    description:
-      'Refined executive suites and glass-partitioned boardrooms combining walnut acoustics, ergonomic poise, and understated authority.',
-    deliverables: ['Boardroom Acoustics', 'Executive Cabins', 'Collaborative Lounges'],
-    image: IMAGES.luxuryOffice,
+      'Calm, contemporary bedrooms balancing comfort, tailored headboards, CNC-finished fluted wardrobes, and warm bedside illumination.',
+    deliverables: ['Fluted Wardrobes', 'Upholstered Headboards', 'Material Detailing'],
+    image: STUDIO_ASSETS.sampadSlide1,
+    hasTextOverlay: true,
+    aspectRatio: '4/5',
   },
   {
     id: 'modular-kitchen',
-    index: '06',
+    index: '04',
     title: 'Modular Kitchen Design',
-    category: 'Culinary Architecture',
+    category: 'Studio 3D Visualization',
     description:
-      'Precision-engineered kitchens featuring bookmatched quartzite islands, fluted smoked walnut cabinetry, and integrated European hardware.',
-    deliverables: ['Waterfall Stone Islands', 'Concealed Pantry Systems', 'Task LED Integration'],
-    image: IMAGES.modularKitchen,
+      'Clean-lined modular kitchens with upper fluted cabinetry, peninsula breakfast counters, appliance integration, and warm task lighting.',
+    deliverables: ['Breakfast Counters', 'Upper Storage', 'Ergonomic Worktops'],
+    image: STUDIO_ASSETS.renderModularKitchen,
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
   },
   {
-    id: 'bedroom-design',
+    id: 'dining-area-design',
+    index: '05',
+    title: 'Dining Area Design',
+    category: 'Configurable Offering',
+    description:
+      'Warm social dining zones integrated seamlessly with open living spaces, custom crockery storage, and statement pendant lighting.',
+    deliverables: ['Dining Integration', 'Pendant Lighting', 'Circulation Flow'],
+    image: IMAGES.diningApartment,
+    aspectRatio: '4/3',
+  },
+  {
+    id: 'office-commercial',
+    index: '06',
+    title: 'Office & Commercial Interiors',
+    category: 'Configurable Offering',
+    description:
+      'Functional, refined workspaces, executive cabins, and client reception lounges crafted for clarity, acoustics, and brand presence.',
+    deliverables: ['Executive Suites', 'Reception & Lounges', 'Acoustic Zoning'],
+    image: IMAGES.luxuryOffice,
+    aspectRatio: '4/3',
+  },
+  {
+    id: 'space-planning',
     index: '07',
-    title: 'Bedroom Design',
-    category: 'Private Suites',
+    title: 'Space Planning',
+    category: 'Architectural Planning',
     description:
-      'Restorative master suites layered with fluted walnut paneling, warm limewash plaster, alabaster sconces, and custom walk-in wardrobes.',
-    deliverables: ['Bespoke Headboard Walls', 'Walk-In Dressing Rooms', 'Dimmable Cove Lighting'],
-    image: IMAGES.masterBedroom,
+      'Thoughtful zoning, furniture circulation, and daylight optimization to make every square foot feel intuitive, open, and purposeful.',
+    deliverables: ['2D Zoning Plans', 'Circulation Studies', 'Furniture Placement'],
+    blueprintVariant: 'apartment',
+    aspectRatio: '4/3',
   },
   {
-    id: 'living-room',
+    id: 'architectural-design',
     index: '08',
-    title: 'Living Room Design',
-    category: 'Signature Lounges',
+    title: 'Architectural Design',
+    category: 'Architectural Practice',
     description:
-      'Sculptural gathering spaces defined by statement fireplaces, curved bouclé seating, and dramatic champagne brass chandeliers.',
-    deliverables: ['Statement Focal Walls', 'Custom Seating Layouts', 'Layered Ambient Light'],
-    image: IMAGES.heroLiving,
+      'Cohesive architectural concepts unifying structural massing, facade rhythm, indoor-outdoor transitions, and interior spatial flow.',
+    deliverables: ['Architectural Concepts', 'Facade & Massing', 'Elevation Studies'],
+    blueprintVariant: 'villa',
+    aspectRatio: '4/3',
   },
   {
-    id: 'turnkey-solutions',
+    id: '3d-visualization',
     index: '09',
-    title: 'Turnkey Interior Solutions',
-    category: 'End-to-End Delivery',
+    title: '3D Interior Visualization',
+    category: 'Verified Studio Service',
     description:
-      'Single-point accountability from architectural concept and 3D visualization to civil execution, artisanal joinery, and white-glove handover.',
-    deliverables: ['Fixed-Timeline Execution', 'Site Supervision', 'White-Glove Styling'],
-    blueprintVariant: 'turnkey',
+      'Your ideas visualised with clarity and detail—previewing materials, textures, lighting moods, and room proportions before site work.',
+    deliverables: ['Multi-Angle 3D Views', 'Lighting Previews', 'Material Boards'],
+    image: STUDIO_ASSETS.renderWaveBedroom,
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'complete-solutions',
+    index: '10',
+    title: 'Complete Interior Design Solutions',
+    category: 'Turnkey Interiors',
+    description:
+      'Design-led execution seamlessly managed from initial consulting and 3D visualisation through material curation and site transformation.',
+    deliverables: ['Design Consulting', 'Turnkey Execution', '3D Visualisation'],
+    image: STUDIO_ASSETS.sampadSlide4,
+    hasTextOverlay: true,
+    aspectRatio: '4/5',
   },
 ];
 
 export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'All Projects',
   'Residential',
-  'Commercial',
-  'Kitchen',
-  'Bedroom',
   'Living Room',
+  'Bedroom',
+  'Kitchen',
+  'Commercial',
+  'Architecture',
 ];
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'luxury-modern-villa',
-    title: 'Luxury Modern Villa',
-    primaryCategory: 'Residential',
-    categories: ['Residential', 'Living Room'],
-    location: 'Alibaug, Maharashtra',
-    area: '8,200 sq. ft.',
-    year: '2026',
-    summary:
-      'A coastal limestone and walnut courtyard residence uniting indoor lounges with an open-air pavilion through seamless Italian crema marfil flooring.',
-    materials: ['Limestone Ashlar', 'Burmese Teak', 'Crema Marfil Marble', 'Brushed Bronze'],
-    image: IMAGES.villaCourtyard,
-    imageAlt: 'Luxury Modern Villa courtyard atrium with timber ceiling beams and olive tree',
-    featured: true,
-  },
-  {
-    id: 'contemporary-living-room',
-    title: 'Contemporary Living Room',
-    primaryCategory: 'Living Room',
-    categories: ['Living Room', 'Residential'],
-    location: 'Jubilee Hills, Hyderabad',
-    area: '2,400 sq. ft.',
-    year: '2026',
-    summary:
-      'Double-height architectural living pavilion anchored by a monolithic Roman travertine hearth, fluted walnut walls, and a suspended brass chandelier.',
-    materials: ['Roman Travertine', 'American Walnut', 'Ivory Bouclé', 'Champagne Brass'],
-    image: IMAGES.heroLiving,
-    imageAlt: 'Double-height contemporary living room with travertine fireplace and brass chandelier',
-  },
-  {
-    id: 'royal-master-bedroom',
-    title: 'Royal Master Bedroom',
+    id: 'sampad-primero-bedroom',
+    title: 'Project Sampad Primero – Bedroom of Quiet Luxury',
     primaryCategory: 'Bedroom',
     categories: ['Bedroom', 'Residential'],
-    location: 'Lutyens’ Enclave, New Delhi',
-    area: '980 sq. ft.',
-    year: '2025',
+    statusLabel: 'Original Studio Project · 5-Slide Monograph',
     summary:
-      'A hushed, restorative suite framed by full-height fluted walnut joinery with hairline brass inlays, limewash plaster, and alabaster lighting.',
-    materials: ['Fluted Walnut', 'Limewash Plaster', 'Alabaster Stone', 'Belgian Linen'],
-    image: IMAGES.masterBedroom,
-    imageAlt: 'Royal master bedroom with fluted walnut headboard wall and alabaster lamps',
+      'Original SHILLJA DESIGN STUDIO project presentation showcasing a calm, contemporary bedroom balancing comfort, CNC fluted wardrobe storage, and warm textured surfaces.',
+    designConcept:
+      'Clean architectural lines paired with customized PU wardrobe shutters, wooden laminate grid detailing, backlit mirror, and warm textured wall finishes.',
+    materials: [
+      'Customized CNC Shutter with PU Finish',
+      'Wooden Laminate Grid Detailing',
+      'Upholstered Fluted Headboard',
+      'Textured Wall & Curtain Fabrics',
+    ],
+    image: STUDIO_ASSETS.sampadSlide1,
+    imageAlt: 'Project Sampad Primero bedroom of quiet luxury by Shillja Design Studio',
+    hasTextOverlay: true,
+    aspectRatio: '4/5',
+    galleryImages: [
+      {
+        src: STUDIO_ASSETS.sampadSlide1,
+        alt: '01/05 – Project Sampad Primero: A Bedroom of Quiet Luxury',
+        hasTextOverlay: true,
+      },
+      {
+        src: STUDIO_ASSETS.sampadSlide2,
+        alt: '02/05 – The Design: Balanced contemporary bedroom',
+        hasTextOverlay: true,
+      },
+      {
+        src: STUDIO_ASSETS.sampadSlide3,
+        alt: '03/05 – The Wardrobe: Functional fluted storage design',
+        hasTextOverlay: true,
+      },
+      {
+        src: STUDIO_ASSETS.sampadSlide4,
+        alt: '04/05 – The Details: Materials, textures and finishes',
+        hasTextOverlay: true,
+      },
+      {
+        src: STUDIO_ASSETS.sampadSlide5,
+        alt: '05/05 – The Complete Space: Balanced blend of comfort and materials',
+        hasTextOverlay: true,
+      },
+    ],
   },
   {
-    id: 'modern-modular-kitchen',
-    title: 'Modern Modular Kitchen',
-    primaryCategory: 'Kitchen',
-    categories: ['Kitchen', 'Residential'],
-    location: 'Bandra West, Mumbai',
-    area: '640 sq. ft.',
-    year: '2026',
+    id: 'satyam-skyline-wip',
+    title: 'Satyam Skyline – Work in Progress',
+    primaryCategory: 'Residential',
+    categories: ['Residential', 'Architecture'],
+    statusLabel: 'Original Studio Project · Site Transformation',
     summary:
-      'Culinary centerpiece sculpted around a bookmatched Taj Mahal quartzite waterfall island, smoked oak tall units, and fluted champagne cabinetry.',
-    materials: ['Taj Mahal Quartzite', 'Smoked Walnut', 'Fluted Bronze Laminate', 'Brushed Brass'],
-    image: IMAGES.modularKitchen,
-    imageAlt: 'Modern modular kitchen with bookmatched quartzite island and travertine bar stools',
+      'Original SHILLJA DESIGN STUDIO on-site transformation update from Satyam Skyline—documenting the transition from existing site conditions to carpentry execution underway.',
+    designConcept:
+      'Full interior renovation restructuring wall finishes, false ceiling framing, and custom built-in carpentry.',
+    materials: ['Custom Site Carpentry', 'Wall Re-Finishing', 'Electrical & Ceiling Framing'],
+    image: STUDIO_ASSETS.satyamSkylineWip,
+    imageAlt: 'Satyam Skyline work in progress interior renovation by Shillja Design Studio',
+    hasTextOverlay: true,
+    aspectRatio: '4/5',
   },
   {
-    id: 'luxury-office-interior',
-    title: 'Luxury Office Interior',
-    primaryCategory: 'Commercial',
-    categories: ['Commercial'],
-    location: 'BKC Financial District, Mumbai',
-    area: '5,600 sq. ft.',
-    year: '2025',
-    summary:
-      'An executive wealth-advisory headquarters pairing dark acoustic timber louvers, a monolithic walnut conference table, and bronze-tinted glass.',
-    materials: ['Acoustic Walnut Slats', 'Saddle Leather', 'Bronze Glass', 'Terrazzo Stone'],
-    image: IMAGES.luxuryOffice,
-    imageAlt: 'Luxury executive boardroom with dark walnut table and fluted timber wall',
-  },
-  {
-    id: 'elegant-dining-space',
-    title: 'Elegant Dining Space',
+    id: 'shillja-living-mandir-3d',
+    title: 'Open Living, Mandir & Dining Visualization',
     primaryCategory: 'Living Room',
     categories: ['Living Room', 'Residential'],
-    location: 'Sadashivanagar, Bengaluru',
-    area: '1,150 sq. ft.',
-    year: '2026',
+    statusLabel: 'Original Studio 3D Renderings',
     summary:
-      'Intimate architectural dining gallery centered around a hand-honed travertine oval table, sculptural brass linear lighting, and warm cove plaster.',
-    materials: ['Honed Travertine', 'Ivory Velvet', 'Satin Brass', 'Tadelakt Plaster'],
-    image: IMAGES.diningApartment,
-    imageAlt: 'Elegant dining room with oval travertine table and linear brass chandelier',
+      'Four-angle studio 3D visualization showcasing a marble-backed TV feature wall, arched wooden mandir niche, sectional lounge, and open dining area.',
+    designConcept:
+      'Unifies the mandir alcove, marble TV backdrop, and open-plan dining zone through warm oak cabinetry and concealed linear ceiling lighting.',
+    materials: ['Bookmatched Marble Backdrop', 'Light Oak Veneer', 'Linear Cove Lighting'],
+    image: STUDIO_ASSETS.renderLivingMandir,
+    imageAlt: 'Shillja Design Studio 3D living room, mandir niche and dining views',
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
   },
   {
-    id: 'premium-3bhk-apartment',
-    title: 'Premium 3BHK Apartment',
-    primaryCategory: 'Residential',
-    categories: ['Residential', 'Living Room', 'Bedroom'],
-    location: 'Worli Sea Face, Mumbai',
-    area: '3,100 sq. ft.',
-    year: '2026',
+    id: 'shillja-modular-kitchen-3d',
+    title: 'Modular Kitchen & Breakfast Counter Visualization',
+    primaryCategory: 'Kitchen',
+    categories: ['Kitchen', 'Residential'],
+    statusLabel: 'Original Studio 3D Renderings',
     summary:
-      'Spatial reorganization of a sea-facing 3BHK residence into an uninterrupted lateral gallery with pocket walnut partitions and bespoke material zoning.',
-    materials: ['Micro-Terrazzo', 'Quarter-Sawn Oak', 'Champagne Anodized Trim', 'Sheer Linen'],
-    imageAlt: 'Architectural floorplan and materiality study for Premium 3BHK Apartment',
-    blueprintVariant: 'apartment-3bhk',
+      'Original 4-view studio 3D kitchen visualization featuring warm beige upper fluted cabinetry, black profile glass shutters, and a curved peninsula counter.',
+    designConcept:
+      'Integrates utility wash basin, open breakfast counter, and tall refrigerator housing seamlessly next to the main living hall.',
+    materials: ['Fluted Beige Cabinetry', 'Tinted Glass Upper Cabinets', 'Dark Stone Countertop'],
+    image: STUDIO_ASSETS.renderModularKitchen,
+    imageAlt: 'Shillja Design Studio modular kitchen and breakfast counter 3D views',
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
   },
   {
-    id: 'premium-commercial-space',
-    title: 'Premium Commercial Space',
+    id: 'shillja-wave-bedroom-3d',
+    title: 'Sculpted Wave-Wall Bedroom & Wardrobe Visualization',
+    primaryCategory: 'Bedroom',
+    categories: ['Bedroom', 'Residential'],
+    statusLabel: 'Original Studio 3D Renderings',
+    summary:
+      'Original 4-view master bedroom 3D visualization highlighting an arched sculpted wave headboard wall, upholstered low bed, and smoked-glass sliding wardrobe.',
+    designConcept:
+      'Soft organic wall relief lit with perimeter LED grazing balances the dark architectural contrast of the tinted-glass wardrobe.',
+    materials: ['3D Wave Wall Relief', 'Smoked Glass Wardrobe', 'Upholstered Bed Frame'],
+    image: STUDIO_ASSETS.renderWaveBedroom,
+    imageAlt: 'Shillja Design Studio sculpted wave wall bedroom 3D views',
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'shillja-contemporary-suite-3d',
+    title: 'Contemporary Living & Arch Wardrobe Visualization',
+    primaryCategory: 'Living Room',
+    categories: ['Living Room', 'Bedroom', 'Residential'],
+    statusLabel: 'Original Studio 3D Renderings',
+    summary:
+      'Original 4-view residential visualization featuring fluted floating TV cabinetry, vertical timber slats, and an arched headboard bedroom suite with pendant mirror.',
+    designConcept:
+      'Clean curved cabinetry edges and warm timber fluting soften daily circulation paths between living and sleeping spaces.',
+    materials: ['Curved Fluted TV Console', 'Vertical Wood Slats', 'Open Wardrobe & Oval Mirror'],
+    image: STUDIO_ASSETS.renderLivingBedroom,
+    imageAlt: 'Shillja Design Studio contemporary living room and bedroom 3D views',
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'shillja-mural-living-3d',
+    title: 'Botanical Mural Living & Kitchenette Visualization',
+    primaryCategory: 'Living Room',
+    categories: ['Living Room', 'Kitchen', 'Residential'],
+    statusLabel: 'Original Studio 3D Renderings',
+    summary:
+      'Original 4-view living room 3D study combining classic wall moulding with a monochrome botanical mural, floating TV unit, and compact mandir corner.',
+    designConcept:
+      'Frames an artistic monochrome wall mural with warm sconces and sheer floor-to-ceiling drapery.',
+    materials: ['Wall Mouldings & Mural', 'Black Marble Coffee Table', 'Warm Neutral Drapery'],
+    image: STUDIO_ASSETS.renderLivingKitchen,
+    imageAlt: 'Shillja Design Studio botanical mural living room 3D views',
+    hasTextOverlay: true,
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'sample-commercial-atrium-study',
+    title: 'Executive Office & Commercial Spatial Concept',
     primaryCategory: 'Commercial',
-    categories: ['Commercial'],
-    location: 'Indiranagar, Bengaluru',
-    area: '4,800 sq. ft.',
-    year: '2025',
+    categories: ['Commercial', 'Architecture'],
+    statusLabel: 'Configurable Studio Showcase',
     summary:
-      'Flagship private gallery and luxury hospitality lounge designed around curved travertine portals, museum-grade track optics, and warm walnut millwork.',
-    materials: ['Curved Travertine', 'Charred Oak', 'Brushed Champagne Steel', 'Acoustic Plaster'],
-    imageAlt: 'Architectural elevation and spatial study for Premium Commercial Space',
-    blueprintVariant: 'commercial-atrium',
+      'Commercial interior concept pairing dark acoustic timber wall slats, an executive boardroom table, and bronze glass partitions.',
+    designConcept:
+      'Supports client meetings and executive focus with acoustic timber comfort and warm twilight illumination.',
+    materials: ['Acoustic Timber Slats', 'Walnut Boardroom Table', 'Bronze Glass Partitions'],
+    image: IMAGES.luxuryOffice,
+    aspectRatio: '4/3',
+    imageAlt: 'Conceptual executive office and commercial interior showcase',
+  },
+];
+
+export const BEFORE_AFTER_PROJECTS: BeforeAfterProject[] = [
+  {
+    id: 'ba-sampad-primero',
+    title: 'Project Sampad Primero – Site Execution to Completed Bedroom',
+    spaceType: 'Genuine Studio Paired Comparison · Bedroom',
+    description:
+      'Direct comparison of Shillja Design Studio’s actual on-site carpentry & ceiling framing phase against the completed Project Sampad Primero bedroom.',
+    isGenuineSitePair: true,
+    beforeLabel: 'BEFORE · Site Carpentry & Ceiling Framing',
+    afterLabel: 'AFTER · Project Sampad Primero Completed',
+    beforeImage: STUDIO_ASSETS.sampadSiteExecution,
+    beforeImageAlt: 'On-site raw plywood carpentry and ceiling framing for Project Sampad Primero',
+    afterImage: STUDIO_ASSETS.sampadSlide5,
+    afterImageAlt: 'Completed Project Sampad Primero bedroom by Shillja Design Studio',
+    aspectRatio: '4/5',
+  },
+  {
+    id: 'ba-sampad-detail',
+    title: 'Project Sampad Primero – Bare Site to Quiet Luxury',
+    spaceType: 'Genuine Studio Paired Comparison · Feature Wall & Wardrobe',
+    description:
+      'Inspect the progression from raw plywood backing and exposed electrical lines to the finished backlit mirror, fluted paneling, and warm plaster tones.',
+    isGenuineSitePair: true,
+    beforeLabel: 'BEFORE · Raw Site Stage',
+    afterLabel: 'AFTER · Quiet Luxury Finish',
+    beforeImage: STUDIO_ASSETS.sampadSiteExecution,
+    beforeImageAlt: 'Raw carpentry site stage before finishing',
+    afterImage: STUDIO_ASSETS.sampadSlide1,
+    afterImageAlt: 'Project Sampad Primero quiet luxury finished view',
+    aspectRatio: '4/5',
+  },
+  {
+    id: 'ba-satyam-skyline',
+    title: 'Satyam Skyline – Renovation Progress Overview',
+    spaceType: 'Original Studio WIP Transformation Card',
+    description:
+      'Original SHILLJA DESIGN STUDIO renovation progress sheet illustrating the shift from existing room conditions to custom carpentry underway.',
+    isGenuineSitePair: false,
+    beforeLabel: 'BEFORE · Bare Shell Demo',
+    afterLabel: 'WIP · Satyam Skyline Card',
+    beforeVariant: 'bedroom-shell',
+    afterImage: STUDIO_ASSETS.satyamSkylineWip,
+    afterImageAlt: 'Satyam Skyline work in progress transformation card by Shillja Design Studio',
+    aspectRatio: '4/5',
+  },
+  {
+    id: 'ba-kitchen-concept',
+    title: 'Modular Kitchen – Raw Utility Shell to 3D Concept',
+    spaceType: 'Conceptual Demo Transformation',
+    description:
+      'Editable demo transformation comparing a bare utility layout against Shillja Design Studio’s modular kitchen & breakfast counter 3D concept.',
+    isGenuineSitePair: false,
+    beforeLabel: 'BEFORE · Bare Shell Demo',
+    afterLabel: '3D CONCEPT · Shillja Kitchen',
+    beforeVariant: 'kitchen-shell',
+    afterImage: STUDIO_ASSETS.renderModularKitchen,
+    afterImageAlt: 'Modular kitchen 3D concept by Shillja Design Studio',
+    aspectRatio: '16/9',
+  },
+];
+
+export const VISUALIZATION_CONCEPTS: VisualizationConcept[] = [
+  {
+    id: 'viz-living-mandir',
+    title: 'Living Room, Marble TV Wall & Mandir Concept',
+    category: 'Shillja 3D Visualization',
+    conceptNote: '4-angle residential living & dining visualization',
+    image: STUDIO_ASSETS.renderLivingMandir,
+    imageAlt: 'Shillja Design Studio 3D visualization of living room, mandir and dining',
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'viz-modular-kitchen',
+    title: 'Modular Kitchen & Peninsula Counter',
+    category: 'Shillja 3D Visualization',
+    conceptNote: '4-angle kitchen cabinetry, chimney & breakfast bar study',
+    image: STUDIO_ASSETS.renderModularKitchen,
+    imageAlt: 'Shillja Design Studio 3D visualization of modular kitchen',
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'viz-wave-bedroom',
+    title: 'Wave-Textured Master Suite & Wardrobe',
+    category: 'Shillja 3D Visualization',
+    conceptNote: '4-angle backlit headboard relief & smoked glass wardrobe study',
+    image: STUDIO_ASSETS.renderWaveBedroom,
+    imageAlt: 'Shillja Design Studio 3D visualization of master bedroom',
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'viz-living-bedroom',
+    title: 'Fluted Living & Arched Bedroom Suite',
+    category: 'Shillja 3D Visualization',
+    conceptNote: '4-angle open living console & arched headboard bedroom study',
+    image: STUDIO_ASSETS.renderLivingBedroom,
+    imageAlt: 'Shillja Design Studio 3D visualization of contemporary living and bedroom',
+    aspectRatio: '16/9',
+  },
+  {
+    id: 'viz-mural-living',
+    title: 'Mural Feature Living & Compact Kitchenette',
+    category: 'Shillja 3D Visualization',
+    conceptNote: '4-angle wall moulding, botanical mural & mandir corner study',
+    image: STUDIO_ASSETS.renderLivingKitchen,
+    imageAlt: 'Shillja Design Studio 3D visualization of botanical mural living room',
+    aspectRatio: '16/9',
   },
 ];
 
@@ -326,54 +572,48 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     step: '01',
     title: 'Initial Consultation',
-    duration: 'Week 01',
     description:
-      'We begin with an intimate discovery dialogue—understanding your architectural shell, lifestyle cadence, aesthetic aspirations, and investment parameters.',
+      'Discuss your property, lifestyle requirements, spatial goals, and project scope with our studio in Ahmedabad or remotely.',
     cameraPreset: 'overview',
     lightingMood: 'golden',
   },
   {
     step: '02',
-    title: 'Concept & Planning',
-    duration: 'Weeks 02–03',
+    title: 'Understanding Your Vision',
     description:
-      'Our senior architects draft zoned floorplans, sightline studies, circulation flows, and a cohesive spatial mood narrative.',
+      'Explore aesthetic preferences, daily routines, functional priorities, and practical budget boundaries so every decision feels personal.',
     cameraPreset: 'plinth',
     lightingMood: 'golden',
   },
   {
     step: '03',
-    title: '3D Design Visualization',
-    duration: 'Weeks 04–06',
+    title: 'Space Planning & Concept Development',
     description:
-      'Experience every volume before construction begins through interactive 3D architectural models, photorealistic renders, and daylight simulations.',
-    cameraPreset: 'louvers',
-    lightingMood: 'evening',
-  },
-  {
-    step: '04',
-    title: 'Material Selection',
-    duration: 'Weeks 07–08',
-    description:
-      'Private curation sessions with natural Italian stone slabs, smoked timber veneers, artisanal brass hardware, and woven upholstery.',
-    cameraPreset: 'plinth',
-    lightingMood: 'evening',
-  },
-  {
-    step: '05',
-    title: 'Execution & Installation',
-    duration: 'Weeks 09–20',
-    description:
-      'Dedicated project engineers oversee civil craftsmanship, precision modular joinery, MEP lighting integration, and strict quality benchmarks.',
+      'Develop thoughtful 2D furniture layouts, circulation paths, and cohesive spatial concepts tailored to your architecture.',
     cameraPreset: 'louvers',
     lightingMood: 'golden',
   },
   {
-    step: '06',
-    title: 'Final Handover',
-    duration: 'Completion',
+    step: '04',
+    title: 'Design Visualization',
     description:
-      'Curated art placement, soft furnishing styling, lighting scene calibration, and a comprehensive white-glove walkthrough of your finished space.',
+      'Review 3D interior perspectives and lighting studies so you can visualize proportions, volumes, and ambiance clearly before site work.',
+    cameraPreset: 'louvers',
+    lightingMood: 'evening',
+  },
+  {
+    step: '05',
+    title: 'Material & Finish Selection',
+    description:
+      'Select coordinated stone surfaces, timber veneers, laminates, fabrics, hardware, and lighting fixtures aligned with the design vision.',
+    cameraPreset: 'plinth',
+    lightingMood: 'evening',
+  },
+  {
+    step: '06',
+    title: 'Execution & Final Transformation',
+    description:
+      'Guide site execution, detail coordination, and finishing touches to bring your thoughtfully designed space to life.',
     cameraPreset: 'overview',
     lightingMood: 'golden',
   },
@@ -382,80 +622,135 @@ export const PROCESS_STEPS: ProcessStep[] = [
 export const WHY_CHOOSE_ITEMS: WhyChooseItem[] = [
   {
     index: '01',
-    title: 'Customized Design Solutions',
+    title: 'Thoughtful Design Approach',
     description:
-      'No template repetitions. Every residence and workspace is conceived from first principles around your site orientation and personal collection.',
-    metric: '100% Bespoke Millwork',
+      'Every layout begins with careful attention to natural light, movement, and architectural proportion rather than surface decoration.',
+    iconName: 'compass',
   },
   {
     index: '02',
-    title: 'Experienced Design Professionals',
+    title: 'Personalized Spaces',
     description:
-      'Led by principal interior architects, structural coordinators, and lighting specialists with over a decade of luxury portfolio delivery.',
-    metric: '28+ Studio Specialists',
+      'Interiors shaped around how you live, host, and work—reflecting your taste, daily habits, and long-term comfort.',
+    iconName: 'userCheck',
   },
   {
     index: '03',
-    title: 'Premium Material Selection',
+    title: 'Attention to Detail',
     description:
-      'Direct sourcing of bookmatched marble, FSC-certified walnut veneers, European modular hardware, and hand-troweled mineral plasters.',
-    metric: '140+ Curated Suppliers',
+      'Clean joinery alignments, cohesive hardware finishes, and well-considered lighting layers that elevate everyday living.',
+    iconName: 'layers',
   },
   {
     index: '04',
-    title: 'On-Time Project Delivery',
+    title: 'Aesthetic & Functional Balance',
     description:
-      'Milestone-locked construction schedules with weekly visual progress dossiers ensure your space opens precisely when promised.',
-    metric: '98% Schedule Adherence',
+      'Harmonizing refined luxury materials with practical storage, durable surfaces, and effortless everyday usability.',
+    iconName: 'scale',
   },
   {
     index: '05',
-    title: 'Transparent Pricing',
+    title: 'Creative Design Concepts',
     description:
-      'Itemized bills of quantities and clear material specifications presented upfront—eliminating mid-project surprises or hidden markups.',
-    metric: 'Zero Hidden Escalations',
+      'Fresh architectural perspectives and tailored spatial solutions crafted uniquely for each residence or commercial property.',
+    iconName: 'sparkles',
   },
   {
     index: '06',
-    title: 'End-to-End Execution',
+    title: 'Quality-Focused Presentation',
     description:
-      'Seamless single-studio orchestration covering architectural drawing, civil works, custom furniture fabrication, and final styling.',
-    metric: 'Single-Point Ownership',
+      'Clear drawings, realistic visualizations, and curated material palettes so every design decision feels confident and transparent.',
+    iconName: 'award',
   },
 ];
 
-export const TESTIMONIALS: TestimonialItem[] = [
+export interface EditableReviewSlot {
+  id: string;
+  slotLabel: string;
+  placeholderNote: string;
+  projectTag: string;
+}
+
+export const EDITABLE_REVIEW_SLOTS: EditableReviewSlot[] = [
   {
-    id: 'demo-client-1',
-    name: 'Aarav & Meera Singhania',
-    initials: 'AS',
-    role: 'Homeowners (Sample Client)',
-    projectType: 'Luxury Modern Villa',
-    location: 'Alibaug',
-    quote:
-      'Before working with Studio Élégance, our sea-facing shell felt fragmented and overly formal. Their team reimagined the central courtyard with warm limestone and fluted walnut, turning the entire residence into a calm, sunlit retreat.',
-    outcome: 'Delivered 7,800 sq. ft. villa turnkey in 6 months',
+    id: 'review-slot-1',
+    slotLabel: 'Verified Google Review Slot 01',
+    placeholderNote:
+      'Editable review slot reserved for an approved client testimonial from SHILLJA DESIGN STUDIO’s 5.0-star Google Business Profile.',
+    projectTag: 'Residential Interior · Ahmedabad',
   },
   {
-    id: 'demo-client-2',
-    name: 'Rohan Malhotra',
-    initials: 'RM',
-    role: 'Managing Partner (Sample Client)',
-    projectType: 'Executive Office Interior',
-    location: 'Mumbai BKC',
-    quote:
-      'We needed a boardroom and client lounge that communicated quiet authority without feeling sterile. The acoustic timber slats, bronze glazing, and lighting scenes completely transformed how our clients experience our firm.',
-    outcome: 'Completed 5,600 sq. ft. workspace on schedule',
+    id: 'review-slot-2',
+    slotLabel: 'Verified Google Review Slot 02',
+    placeholderNote:
+      'Editable review slot reserved for a verified homeowner or commercial client review supplied directly by the studio.',
+    projectTag: 'Architecture & Interiors · Shantigram',
   },
   {
-    id: 'demo-client-3',
-    name: 'Kavya & Siddharth Patel',
-    initials: 'KP',
-    role: 'Residence Owners (Sample Client)',
-    projectType: '3BHK Penthouse & Modular Kitchen',
-    location: 'Bengaluru',
-    quote:
-      'Every millwork detail—from our bookmatched Taj Mahal quartzite kitchen island to the concealed bedroom dressing suite—was visualized in 3D first and executed with remarkable precision on site.',
-    outcome: 'Zero budget variance across 3,200 sq. ft. fit-out',
+    id: 'review-slot-3',
+    slotLabel: 'Verified Google Review Slot 03',
+    placeholderNote:
+      'Visitors can read all 32 authentic 5.0-star client reviews directly on the SHILLJA DESIGN STUDIO Google Business Profile.',
+    projectTag: 'Google Business Profile · 5.0 ★',
   },
 ];
+
+export interface FaqItem {
+  id: string;
+  index: string;
+  category: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: 'faq-services',
+    index: '01',
+    category: 'Scope of Work',
+    question: 'What architectural and interior design services does SHILLJA DESIGN STUDIO offer?',
+    answer:
+      'SHILLJA DESIGN STUDIO provides complete residential and commercial interior design solutions—including space planning, architectural design, living room and bedroom interiors, modular kitchens, dining areas, office interiors, 3D interior visualization, design consulting, and turnkey execution.',
+  },
+  {
+    id: 'faq-process',
+    index: '02',
+    category: 'Design Process',
+    question: 'How does a project progress from initial consultation to site transformation?',
+    answer:
+      'Our structured six-stage workflow begins with an initial consultation and vision discovery, followed by 2D space planning and concept development, multi-angle 3D design visualization, coordinated material and finish selection, and guided site execution through to final styling and transformation.',
+  },
+  {
+    id: 'faq-3d-visualization',
+    index: '03',
+    category: '3D Visualization',
+    question: 'Can we preview rooms and materials in 3D before carpentry or site work starts?',
+    answer:
+      'Yes. We prepare multi-angle 3D interior visualizations and material finish studies prior to execution so you can clearly evaluate room proportions, TV feature walls, mandir niches, modular kitchen cabinetry, wardrobe shutters, and layered lighting moods with confidence.',
+  },
+  {
+    id: 'faq-location-consult',
+    index: '04',
+    category: 'Consultations',
+    question: 'Where is the studio located, and can we discuss projects in person or remotely?',
+    answer:
+      'Our studio is located at Adani, Near Vaishnodevi Circle, Shantigram, Ahmedabad, Gujarat – 382501, led by Founder & Designer Ayush Chaudhary. Initial consultations can be held at our Ahmedabad studio during business hours (9:30 AM – 7:30 PM) or arranged remotely.',
+  },
+  {
+    id: 'faq-materials-execution',
+    index: '05',
+    category: 'Materials & Execution',
+    question: 'What kind of detailing and site work is handled during interior execution?',
+    answer:
+      'As showcased in our project monographs and site transformations such as Project Sampad Primero and Satyam Skyline, our scope covers spatial layout, false ceiling and electrical framing coordination, custom carpentry, fluted woodwork, CNC PU shutters, and coordinated stone, veneer, laminate, and fabric finishes.',
+  },
+  {
+    id: 'faq-enquire',
+    index: '06',
+    category: 'Getting Started',
+    question: 'How can we book a consultation or share our property details with the studio?',
+    answer:
+      'You can call or message +91 81540 17555 on WhatsApp, email info@shilljadesignstudio.com, or submit the Design Enquiry form below with your property location, space type, and approximate budget range to start a direct conversation with the studio.',
+  },
+];
+
