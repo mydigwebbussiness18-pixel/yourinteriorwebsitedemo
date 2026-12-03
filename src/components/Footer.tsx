@@ -48,6 +48,8 @@ export const Footer: React.FC<FooterProps> = ({ onSelectService }) => {
               <img
                 src={BUSINESS_INFO.logoUrl}
                 alt="SHILLJA DESIGN STUDIO Logo"
+                loading="lazy"
+                decoding="async"
                 className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover border border-[#B89B68]/50 shadow-md shrink-0"
               />
               <div className="min-w-0">

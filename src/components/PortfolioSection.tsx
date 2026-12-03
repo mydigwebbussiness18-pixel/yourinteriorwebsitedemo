@@ -166,11 +166,8 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
         )}
 
         {/* Balanced 2-Column Editorial Portfolio Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-start"
-        >
-          <AnimatePresence mode="popLayout">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-start">
+          <AnimatePresence initial={false} mode="popLayout">
             {filteredProjects.map((project, idx) => {
               const loc = t.portfolio.projects[project.id];
               const title = loc?.title ?? project.title;
@@ -180,12 +177,11 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
 
               return (
                 <motion.div
-                  layout
                   key={project.id}
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <ScrollReveal variant="fade-up" duration={0.6} delay={(idx % 2) * 90}>
                     <button
@@ -233,7 +229,7 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
               );
             })}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

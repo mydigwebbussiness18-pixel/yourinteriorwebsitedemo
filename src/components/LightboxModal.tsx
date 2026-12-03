@@ -168,6 +168,8 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
                           <img
                             src={item.src}
                             alt={item.alt}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-contain"
                           />

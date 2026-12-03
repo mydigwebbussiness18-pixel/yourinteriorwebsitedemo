@@ -116,32 +116,29 @@ html[lang="hi"] p {
 
 .animate-float-hero {
   animation: floatGentle12 4.8s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-float-slow {
   animation: floatGentle12 4.2s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-float-medium {
   animation: floatGentle14 4.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .card-lift-glow,
 .card-lift-glow-dark {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, box-shadow;
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card-lift-glow:hover,
   .card-lift-glow:focus-visible {
+    will-change: transform;
     transform: translate3d(0, -8px, 0);
     border-color: rgba(184, 155, 104, 0.85);
     box-shadow:
@@ -152,6 +149,7 @@ html[lang="hi"] p {
 
   .card-lift-glow-dark:hover,
   .card-lift-glow-dark:focus-visible {
+    will-change: transform;
     transform: translate3d(0, -8px, 0);
     border-color: rgba(184, 155, 104, 0.72);
     background-color: #2b2a27;
@@ -195,11 +193,11 @@ html[lang="hi"] p {
 .scroll-reveal {
   transition-property: opacity, transform;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
 }
 
 .scroll-reveal[data-visible='false'] {
   opacity: 0;
+  will-change: opacity, transform;
 }
 
 .scroll-reveal[data-visible='false'][data-reveal='fade-up'] {
@@ -231,6 +229,7 @@ html[lang="hi"] p {
 .scroll-reveal[data-visible='true'] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
 /* Luxury Architectural Section Dividers */
@@ -238,34 +237,36 @@ html[lang="hi"] p {
   transition:
     transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.7s ease-out;
-  will-change: transform, opacity;
 }
 
 .arch-divider[data-revealed='false'] .arch-divider-line {
   opacity: 0;
   transform: scaleX(0);
+  will-change: transform, opacity;
 }
 
 .arch-divider[data-revealed='true'] .arch-divider-line {
   opacity: 1;
   transform: scaleX(1);
+  will-change: auto;
 }
 
 .arch-divider-accent {
   transition:
     opacity 0.65s ease-out 0.18s,
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
-  will-change: transform, opacity;
 }
 
 .arch-divider[data-revealed='false'] .arch-divider-accent {
   opacity: 0;
   transform: scale(0.88);
+  will-change: transform, opacity;
 }
 
 .arch-divider[data-revealed='true'] .arch-divider-accent {
   opacity: 1;
   transform: scale(1);
+  will-change: auto;
 }
 
 @keyframes whatsappPulseRing {
@@ -285,7 +286,6 @@ html[lang="hi"] p {
 
 .whatsapp-pulse-ring {
   animation: whatsappPulseRing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

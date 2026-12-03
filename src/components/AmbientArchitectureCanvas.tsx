@@ -164,12 +164,17 @@ export const AmbientArchitectureCanvas: React.FC<AmbientArchitectureCanvasProps>
     let targetScrollY = 0;
     let smoothScrollY = 0;
 
+    let isVisible = true;
+    let isDocumentHidden = document.hidden;
+
     const handlePointerMove = (e: PointerEvent) => {
+      if (!isVisible) return;
       targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
       targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
     const handleScroll = () => {
+      if (!isVisible) return;
       targetScrollY = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.5);
     };
 
@@ -184,15 +189,34 @@ export const AmbientArchitectureCanvas: React.FC<AmbientArchitectureCanvasProps>
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const clock = new THREE.Clock();
     let rafId = 0;
     let timerId = 0;
     let disposed = false;
+    let running = false;
+
+    const scheduleNext = () => {
+      if (disposed || prefersReducedMotion || !isVisible || isDocumentHidden) {
+        running = false;
+        return;
+      }
+      running = true;
+      if (isSoftwareGl) {
+        afterDraw(renderer, tick, (id) => {
+          timerId = id;
+        });
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isVisible || isDocumentHidden) {
+        running = false;
+        return;
+      }
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
@@ -220,16 +244,47 @@ export const AmbientArchitectureCanvas: React.FC<AmbientArchitectureCanvasProps>
 
       renderer.render(scene, camera);
 
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion) {
+        running = false;
+        return;
+      }
+      scheduleNext();
+    };
 
-      if (isSoftwareGl) {
-        afterDraw(renderer, tick, (id) => {
-          timerId = id;
-        });
+    const resumeIfNeeded = () => {
+      if (disposed || running || !isVisible || isDocumentHidden) return;
+      clock.getDelta();
+      handleScroll();
+      tick();
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisible = entry?.isIntersecting ?? true;
+        if (isVisible) {
+          resumeIfNeeded();
+        } else {
+          cancelAnimationFrame(rafId);
+          clearTimeout(timerId);
+          running = false;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    visibilityObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      isDocumentHidden = document.hidden;
+      if (isDocumentHidden) {
+        cancelAnimationFrame(rafId);
+        clearTimeout(timerId);
+        running = false;
       } else {
-        rafId = requestAnimationFrame(tick);
+        resumeIfNeeded();
       }
     };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -238,6 +293,9 @@ export const AmbientArchitectureCanvas: React.FC<AmbientArchitectureCanvasProps>
 
     return () => {
       disposed = true;
+      running = false;
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       window.removeEventListener('pointermove', handlePointerMove);

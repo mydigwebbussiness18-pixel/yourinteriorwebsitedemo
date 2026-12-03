@@ -14,6 +14,35 @@ interface ScrollRevealProps {
   className?: string;
 }
 
+type RevealCallback = () => void;
+
+const callbackMap = new WeakMap<Element, RevealCallback>();
+let sharedObserver: IntersectionObserver | null = null;
+
+function getSharedObserver(): IntersectionObserver {
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const cb = callbackMap.get(entry.target);
+            if (cb) {
+              cb();
+              callbackMap.delete(entry.target);
+            }
+            obs.unobserve(entry.target);
+          }
+        }
+      },
+      {
+        threshold: 0.08,
+        rootMargin: '0px 0px -30px 0px',
+      }
+    );
+  }
+  return sharedObserver;
+}
+
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
   variant = 'fade-up',
@@ -35,26 +64,14 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     const node = ref.current;
     if (!node) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.unobserve(entry.target);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '0px 0px -36px 0px',
-      }
-    );
-
+    const observer = getSharedObserver();
+    callbackMap.set(node, () => setIsVisible(true));
     observer.observe(node);
 
-    return () => observer.disconnect();
+    return () => {
+      callbackMap.delete(node);
+      observer.unobserve(node);
+    };
   }, [isVisible]);
 
   const clampedDuration = Math.max(0.5, Math.min(0.9, duration));

@@ -357,15 +357,36 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     const clock = new THREE.Clock();
     let rafId = 0;
     let timerId = 0;
     let disposed = false;
+    let isVisible = false;
+    let isDocumentHidden = document.hidden;
+    let running = false;
+
+    const scheduleNext = () => {
+      if (disposed || !isVisible || isDocumentHidden) {
+        running = false;
+        return;
+      }
+      running = true;
+      if (isSoftwareGl) {
+        afterDraw(renderer, tick, (id) => {
+          timerId = id;
+        });
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isVisible || isDocumentHidden) {
+        running = false;
+        return;
+      }
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
@@ -406,22 +427,54 @@ export const SpatialSculptureCanvas: React.FC<SpatialSculptureCanvasProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) {
-        afterDraw(renderer, tick, (id) => {
-          timerId = id;
-        });
+      scheduleNext();
+    };
+
+    const resumeIfNeeded = () => {
+      if (disposed || running || !isVisible || isDocumentHidden) return;
+      clock.getDelta();
+      tick();
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isVisible = entry?.isIntersecting ?? false;
+        if (isVisible) {
+          resumeIfNeeded();
+        } else {
+          cancelAnimationFrame(rafId);
+          clearTimeout(timerId);
+          running = false;
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+    visibilityObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      isDocumentHidden = document.hidden;
+      if (isDocumentHidden) {
+        cancelAnimationFrame(rafId);
+        clearTimeout(timerId);
+        running = false;
       } else {
-        rafId = requestAnimationFrame(tick);
+        resumeIfNeeded();
       }
     };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
-    tick();
+    // Render one initial frame so first scroll-in is instantaneous without pop-in
+    renderer.render(scene, camera);
 
     return () => {
       disposed = true;
+      running = false;
+      visibilityObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       window.removeEventListener('resize', handleResize);

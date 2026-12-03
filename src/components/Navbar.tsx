@@ -27,15 +27,28 @@ export const Navbar: React.FC<NavbarProps> = ({ onConsultationClick }) => {
   ];
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+    let rafId: number | null = null;
+
+    const updateScrolled = () => {
+      rafId = null;
+      const isNowScrolled = window.scrollY > 40;
+      setScrolled((prev) => (prev === isNowScrolled ? prev : isNowScrolled));
     };
-    onScroll();
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrolled);
+    };
+
+    updateScrolled();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  // Track active section indicator smoothly
+  // Track active section indicator smoothly with a single shared observer
   useEffect(() => {
     const sectionIds = [
       'home',
@@ -47,26 +60,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onConsultationClick }) => {
       'testimonials',
       'contact',
     ];
-    const observers: IntersectionObserver[] = [];
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target.id) {
+            setActiveHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 }
+    );
 
     sectionIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveHref(`#${id}`);
-            }
-          });
-        },
-        { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 }
-      );
-      obs.observe(el);
-      observers.push(obs);
+      if (el) obs.observe(el);
     });
 
-    return () => observers.forEach((o) => o.disconnect());
+    return () => obs.disconnect();
   }, []);
 
   const handleLinkClick = (href: string) => {
@@ -99,6 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onConsultationClick }) => {
           <img
             src={BUSINESS_INFO.logoUrl}
             alt="SHILLJA DESIGN STUDIO Logo"
+            decoding="async"
             className="w-8 h-8 sm:w-10 sm:h-10 xl:w-11 xl:h-11 rounded-md object-cover border border-[#B89B68]/50 shadow-sm shrink-0"
           />
           <span className="truncate">SHILLJA DESIGN STUDIO</span>

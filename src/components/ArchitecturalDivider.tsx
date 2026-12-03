@@ -22,6 +22,32 @@ const TONE_BG: Record<SurfaceTone, string> = {
   charcoal: 'bg-[#20201E]',
 };
 
+type DividerRevealCallback = () => void;
+
+const dividerCallbackMap = new WeakMap<Element, DividerRevealCallback>();
+let sharedDividerObserver: IntersectionObserver | null = null;
+
+function getSharedDividerObserver(): IntersectionObserver {
+  if (!sharedDividerObserver) {
+    sharedDividerObserver = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const cb = dividerCallbackMap.get(entry.target);
+            if (cb) {
+              cb();
+              dividerCallbackMap.delete(entry.target);
+            }
+            obs.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -20px 0px' }
+    );
+  }
+  return sharedDividerObserver;
+}
+
 export const ArchitecturalDivider: React.FC<ArchitecturalDividerProps> = ({
   variant,
   topTone,
@@ -42,22 +68,14 @@ export const ArchitecturalDivider: React.FC<ArchitecturalDividerProps> = ({
     const el = ref.current;
     if (!el) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setRevealed(true);
-            observer.unobserve(entry.target);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.2, rootMargin: '0px 0px -20px 0px' }
-    );
-
+    const observer = getSharedDividerObserver();
+    dividerCallbackMap.set(el, () => setRevealed(true));
     observer.observe(el);
-    return () => observer.disconnect();
+
+    return () => {
+      dividerCallbackMap.delete(el);
+      observer.unobserve(el);
+    };
   }, [revealed]);
 
   const isDarkBoundary = topTone === 'charcoal' || bottomTone === 'charcoal';

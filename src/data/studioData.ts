@@ -25,25 +25,25 @@ export const BUSINESS_INFO = {
   googleRating: '5.0',
   googleReviewCount: 32,
   businessHours: '9:30 AM – 7:30 PM',
-  logoUrl: '/assets/aistudio/image_559857ea.png',
+  logoUrl: '/assets/aistudio/image_559857ea.webp',
 } as const;
 
 export const STUDIO_ASSETS = {
-  brandCard: '/assets/aistudio/image_ab7c3d07.png', // 16:9
-  founderPhoto: '/assets/aistudio/image_afde45a9.png', // 1:1 Founder portrait
-  servicesBoard: '/assets/aistudio/image_c05de8b3.png', // 4:5
-  sampadSlide1: '/assets/aistudio/image_a46da289.png', // 4:5 (01/05)
-  sampadSlide2: '/assets/aistudio/image_149128fe.png', // 4:5 (02/05)
-  sampadSlide3: '/assets/aistudio/image_272c6715.png', // 4:5 (03/05)
-  sampadSlide4: '/assets/aistudio/image_da997436.png', // 4:5 (04/05)
-  sampadSlide5: '/assets/aistudio/image_24c5e189.png', // 4:5 (05/05)
-  sampadSiteExecution: '/assets/aistudio/image_70cfc443.png', // 3:4 (Site carpentry progress)
-  satyamSkylineWip: '/assets/aistudio/image_03bf917b.png', // 4:5 (Satyam Skyline WIP)
-  renderLivingMandir: '/assets/aistudio/image_02f71755.png', // 16:9
-  renderLivingBedroom: '/assets/aistudio/image_9e70d0dc.png', // 16:9
-  renderLivingKitchen: '/assets/aistudio/image_6cffd3e2.png', // 16:9
-  renderWaveBedroom: '/assets/aistudio/image_3a09f4aa.png', // 16:9
-  renderModularKitchen: '/assets/aistudio/image_a519eaec.png', // 16:9
+  brandCard: '/assets/aistudio/image_ab7c3d07.webp', // 16:9
+  founderPhoto: '/assets/aistudio/image_afde45a9.webp', // 1:1 Founder portrait
+  servicesBoard: '/assets/aistudio/image_c05de8b3.webp', // 4:5
+  sampadSlide1: '/assets/aistudio/image_a46da289.webp', // 4:5 (01/05)
+  sampadSlide2: '/assets/aistudio/image_149128fe.webp', // 4:5 (02/05)
+  sampadSlide3: '/assets/aistudio/image_272c6715.webp', // 4:5 (03/05)
+  sampadSlide4: '/assets/aistudio/image_da997436.webp', // 4:5 (04/05)
+  sampadSlide5: '/assets/aistudio/image_24c5e189.webp', // 4:5 (05/05)
+  sampadSiteExecution: '/assets/aistudio/image_70cfc443.webp', // 3:4 (Site carpentry progress)
+  satyamSkylineWip: '/assets/aistudio/image_03bf917b.webp', // 4:5 (Satyam Skyline WIP)
+  renderLivingMandir: '/assets/aistudio/image_02f71755.webp', // 16:9
+  renderLivingBedroom: '/assets/aistudio/image_9e70d0dc.webp', // 16:9
+  renderLivingKitchen: '/assets/aistudio/image_6cffd3e2.webp', // 16:9
+  renderWaveBedroom: '/assets/aistudio/image_3a09f4aa.webp', // 16:9
+  renderModularKitchen: '/assets/aistudio/image_a519eaec.webp', // 16:9
 } as const;
 
 export interface StudioHighlight {
@@ -137,12 +137,12 @@ export interface WhyChooseItem {
 }
 
 export const IMAGES = {
-  heroLiving: '/src/assets/images/hero_luxury_living_1795880714962.jpg',
-  villaCourtyard: '/src/assets/images/villa_architecture_1795880715868.jpg',
-  masterBedroom: '/src/assets/images/royal_master_bedroom_1795880716930.jpg',
-  modularKitchen: '/src/assets/images/modern_modular_kitchen_1795880717006.jpg',
-  luxuryOffice: '/src/assets/images/luxury_office_commercial_1795880717501.jpg',
-  diningApartment: '/src/assets/images/elegant_dining_apartment_1795880717550.jpg',
+  heroLiving: '/src/assets/images/hero_luxury_living_1795880714962.webp',
+  villaCourtyard: '/src/assets/images/villa_architecture_1795880715868.webp',
+  masterBedroom: '/src/assets/images/royal_master_bedroom_1795880716930.webp',
+  modularKitchen: '/src/assets/images/modern_modular_kitchen_1795880717006.webp',
+  luxuryOffice: '/src/assets/images/luxury_office_commercial_1795880717501.webp',
+  diningApartment: '/src/assets/images/elegant_dining_apartment_1795880717550.webp',
 } as const;
 
 export const STUDIO_HIGHLIGHTS: StudioHighlight[] = [

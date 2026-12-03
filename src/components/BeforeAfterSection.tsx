@@ -16,35 +16,72 @@ export const BeforeAfterSection: React.FC = () => {
   const [sliderPos, setSliderPos] = useState<number>(50);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const clipLayerRef = useRef<HTMLDivElement | null>(null);
+  const dividerLineRef = useRef<HTMLDivElement | null>(null);
+  const readoutValueRef = useRef<HTMLSpanElement | null>(null);
+  const dragRectRef = useRef<{ left: number; width: number } | null>(null);
+  const dragPosRef = useRef<number>(50);
+  const pendingClientXRef = useRef<number | null>(null);
+  const dragRafRef = useRef<number | null>(null);
 
-  const updatePositionFromClientX = useCallback((clientX: number) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
+  const applySliderDom = useCallback((pct: number) => {
+    dragPosRef.current = pct;
+    if (clipLayerRef.current) {
+      clipLayerRef.current.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    }
+    if (dividerLineRef.current) {
+      dividerLineRef.current.style.left = `${pct}%`;
+    }
+    if (readoutValueRef.current) {
+      readoutValueRef.current.textContent = String(Math.round(pct));
+    }
+  }, []);
+
+  const flushDragFrame = useCallback(() => {
+    dragRafRef.current = null;
+    const clientX = pendingClientXRef.current;
+    if (clientX === null) return;
+    const rect =
+      dragRectRef.current ?? containerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
     const rawPct = ((clientX - rect.left) / rect.width) * 100;
     const clamped = Math.max(4, Math.min(96, rawPct));
-    setSliderPos(clamped);
-  }, []);
+    applySliderDom(clamped);
+  }, [applySliderDom]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0) {
+      dragRectRef.current = { left: rect.left, width: rect.width };
+      const rawPct = ((e.clientX - rect.left) / rect.width) * 100;
+      applySliderDom(Math.max(4, Math.min(96, rawPct)));
+    }
     setIsDragging(true);
-    updatePositionFromClientX(e.clientX);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return;
-    updatePositionFromClientX(e.clientX);
+    pendingClientXRef.current = e.clientX;
+    if (dragRafRef.current === null) {
+      dragRafRef.current = window.requestAnimationFrame(flushDragFrame);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isDragging) {
+      if (dragRafRef.current !== null) {
+        window.cancelAnimationFrame(dragRafRef.current);
+        flushDragFrame();
+      }
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
         // Ignore if pointer capture already released
       }
+      dragRectRef.current = null;
+      pendingClientXRef.current = null;
+      setSliderPos(dragPosRef.current);
       setIsDragging(false);
     }
   };
@@ -52,15 +89,24 @@ export const BeforeAfterSection: React.FC = () => {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setSliderPos((p) => Math.max(4, p - 4));
+      setSliderPos((p) => {
+        const next = Math.max(4, p - 4);
+        dragPosRef.current = next;
+        return next;
+      });
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setSliderPos((p) => Math.min(96, p + 4));
+      setSliderPos((p) => {
+        const next = Math.min(96, p + 4);
+        dragPosRef.current = next;
+        return next;
+      });
     }
   };
 
   const selectTransformation = (proj: BeforeAfterProject) => {
     setActiveProject(proj);
+    dragPosRef.current = 50;
     setSliderPos(50);
     containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -148,7 +194,10 @@ export const BeforeAfterSection: React.FC = () => {
 
               {/* LEFT / CLIPPED LAYER: BEFORE */}
               <div
-                className="absolute inset-0 w-full h-full will-change-[clip-path] bg-[#161614]"
+                ref={clipLayerRef}
+                className={`absolute inset-0 w-full h-full bg-[#161614] ${
+                  isDragging ? 'will-change-[clip-path]' : ''
+                }`}
                 style={{
                   clipPath: `inset(0 ${100 - sliderPos}% 0 0)`,
                 }}
@@ -171,6 +220,7 @@ export const BeforeAfterSection: React.FC = () => {
 
               {/* Draggable Vertical Divider & Handle */}
               <div
+                ref={dividerLineRef}
                 className="pointer-events-none absolute inset-y-0 z-30 w-[2px] bg-[#B89B68] shadow-[0_0_16px_rgba(0,0,0,0.65)]"
                 style={{ left: `${sliderPos}%`, transform: 'translateX(-50%)' }}
               >
@@ -195,7 +245,8 @@ export const BeforeAfterSection: React.FC = () => {
                 </h3>
               </div>
               <span className="text-xs font-mono text-[#D8C9B5] tabular-nums">
-                {t.beforeAfter.splitInstruction} · {Math.round(sliderPos)}
+                {t.beforeAfter.splitInstruction} ·{' '}
+                <span ref={readoutValueRef}>{Math.round(sliderPos)}</span>
                 {t.beforeAfter.splitSuffix}
               </span>
             </div>

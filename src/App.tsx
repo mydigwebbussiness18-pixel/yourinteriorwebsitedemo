@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   PORTFOLIO_PROJECTS,
   PortfolioProject,
@@ -7,21 +7,64 @@ import {
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { AboutSection } from './components/AboutSection';
-import { ServicesSection } from './components/ServicesSection';
-import { PortfolioSection } from './components/PortfolioSection';
-import { BeforeAfterSection } from './components/BeforeAfterSection';
-import { VisualizationSection } from './components/VisualizationSection';
-import { ProcessSection } from './components/ProcessSection';
-import { WhyChooseUsSection } from './components/WhyChooseUsSection';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import { FaqSection } from './components/FaqSection';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
-import { LightboxModal } from './components/LightboxModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollProgressIndicator } from './components/ScrollProgressIndicator';
 import { ArchitecturalDivider } from './components/ArchitecturalDivider';
+
+const AboutSection = lazy(() =>
+  import('./components/AboutSection').then((m) => ({ default: m.AboutSection }))
+);
+const ServicesSection = lazy(() =>
+  import('./components/ServicesSection').then((m) => ({
+    default: m.ServicesSection,
+  }))
+);
+const PortfolioSection = lazy(() =>
+  import('./components/PortfolioSection').then((m) => ({
+    default: m.PortfolioSection,
+  }))
+);
+const BeforeAfterSection = lazy(() =>
+  import('./components/BeforeAfterSection').then((m) => ({
+    default: m.BeforeAfterSection,
+  }))
+);
+const VisualizationSection = lazy(() =>
+  import('./components/VisualizationSection').then((m) => ({
+    default: m.VisualizationSection,
+  }))
+);
+const ProcessSection = lazy(() =>
+  import('./components/ProcessSection').then((m) => ({
+    default: m.ProcessSection,
+  }))
+);
+const WhyChooseUsSection = lazy(() =>
+  import('./components/WhyChooseUsSection').then((m) => ({
+    default: m.WhyChooseUsSection,
+  }))
+);
+const TestimonialsSection = lazy(() =>
+  import('./components/TestimonialsSection').then((m) => ({
+    default: m.TestimonialsSection,
+  }))
+);
+const FaqSection = lazy(() =>
+  import('./components/FaqSection').then((m) => ({ default: m.FaqSection }))
+);
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({
+    default: m.ContactSection,
+  }))
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
+const LightboxModal = lazy(() =>
+  import('./components/LightboxModal').then((m) => ({
+    default: m.LightboxModal,
+  }))
+);
 
 export default function App() {
   const [lightboxProject, setLightboxProject] =
@@ -121,85 +164,87 @@ export default function App() {
           bottomTone="ivory"
         />
 
-        <AboutSection />
+        <Suspense fallback={<div className="min-h-[320px] bg-[#F5F0E8]" />}>
+          <AboutSection />
 
-        <ArchitecturalDivider
-          variant="editorial-emblem"
-          topTone="ivory"
-          bottomTone="white"
-        />
+          <ArchitecturalDivider
+            variant="editorial-emblem"
+            topTone="ivory"
+            bottomTone="white"
+          />
 
-        <ServicesSection
-          onSelectService={(serviceTitle) =>
-            setPreselectedProjectType(serviceTitle)
-          }
-        />
+          <ServicesSection
+            onSelectService={(serviceTitle) =>
+              setPreselectedProjectType(serviceTitle)
+            }
+          />
 
-        <ArchitecturalDivider
-          variant="geometric-grid"
-          topTone="white"
-          bottomTone="ivory"
-        />
+          <ArchitecturalDivider
+            variant="geometric-grid"
+            topTone="white"
+            bottomTone="ivory"
+          />
 
-        <PortfolioSection onOpenProject={handleOpenProject} />
+          <PortfolioSection onOpenProject={handleOpenProject} />
 
-        <ArchitecturalDivider
-          variant="tone-step"
-          topTone="ivory"
-          bottomTone="charcoal"
-          flipStep
-        />
+          <ArchitecturalDivider
+            variant="tone-step"
+            topTone="ivory"
+            bottomTone="charcoal"
+            flipStep
+          />
 
-        <BeforeAfterSection />
+          <BeforeAfterSection />
 
-        <ArchitecturalDivider
-          variant="tone-step"
-          topTone="charcoal"
-          bottomTone="white"
-        />
+          <ArchitecturalDivider
+            variant="tone-step"
+            topTone="charcoal"
+            bottomTone="white"
+          />
 
-        <VisualizationSection onOpenConcept={handleOpenProject} />
+          <VisualizationSection onOpenConcept={handleOpenProject} />
 
-        <ArchitecturalDivider
-          variant="dual-axis"
-          topTone="white"
-          bottomTone="ivory"
-        />
+          <ArchitecturalDivider
+            variant="dual-axis"
+            topTone="white"
+            bottomTone="ivory"
+          />
 
-        <ProcessSection />
+          <ProcessSection />
 
-        <ArchitecturalDivider
-          variant="tone-step"
-          topTone="ivory"
-          bottomTone="charcoal"
-          flipStep
-        />
+          <ArchitecturalDivider
+            variant="tone-step"
+            topTone="ivory"
+            bottomTone="charcoal"
+            flipStep
+          />
 
-        <WhyChooseUsSection />
+          <WhyChooseUsSection />
 
-        <ArchitecturalDivider
-          variant="tone-step"
-          topTone="charcoal"
-          bottomTone="white"
-        />
+          <ArchitecturalDivider
+            variant="tone-step"
+            topTone="charcoal"
+            bottomTone="white"
+          />
 
-        <TestimonialsSection />
+          <TestimonialsSection />
 
-        <ArchitecturalDivider
-          variant="hairline-datum"
-          topTone="white"
-          bottomTone="ivory"
-        />
+          <ArchitecturalDivider
+            variant="hairline-datum"
+            topTone="white"
+            bottomTone="ivory"
+          />
 
-        <FaqSection />
+          <FaqSection />
 
-        <ArchitecturalDivider
-          variant="editorial-emblem"
-          topTone="ivory"
-          bottomTone="ivory"
-        />
+          <ArchitecturalDivider
+            variant="editorial-emblem"
+            topTone="ivory"
+            bottomTone="ivory"
+          />
 
-        <ContactSection preselectedProjectType={preselectedProjectType} />
+          <ContactSection preselectedProjectType={preselectedProjectType} />
+        </Suspense>
       </main>
 
       <ArchitecturalDivider
@@ -209,22 +254,28 @@ export default function App() {
         flipStep
       />
 
-      <Footer
-        onSelectService={(serviceTitle) =>
-          setPreselectedProjectType(serviceTitle)
-        }
-      />
+      <Suspense fallback={<div className="min-h-[260px] bg-[#20201E]" />}>
+        <Footer
+          onSelectService={(serviceTitle) =>
+            setPreselectedProjectType(serviceTitle)
+          }
+        />
+      </Suspense>
 
       <FloatingWhatsApp />
 
-      <LightboxModal
-        project={lightboxProject}
-        initialGalleryIndex={initialGalleryIndex}
-        onClose={() => setLightboxProject(null)}
-        onPrev={handlePrevProject}
-        onNext={handleNextProject}
-        onInquire={handleInquireFromProject}
-      />
+      {lightboxProject && (
+        <Suspense fallback={null}>
+          <LightboxModal
+            project={lightboxProject}
+            initialGalleryIndex={initialGalleryIndex}
+            onClose={() => setLightboxProject(null)}
+            onPrev={handlePrevProject}
+            onNext={handleNextProject}
+            onInquire={handleInquireFromProject}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

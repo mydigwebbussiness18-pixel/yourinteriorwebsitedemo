@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import {
   PortfolioProject,
@@ -6,13 +6,15 @@ import {
   VisualizationConcept,
 } from '../data/studioData';
 import { useLanguage } from '../i18n/LanguageContext';
-import {
-  CameraPreset,
-  LightingMood,
-  SpatialSculptureCanvas,
-} from './SpatialSculptureCanvas';
+import type { CameraPreset, LightingMood } from './SpatialSculptureCanvas';
 import { ResilientMedia } from './VisualAssetCard';
 import { ScrollReveal } from './ScrollReveal';
+
+const SpatialSculptureCanvas = lazy(() =>
+  import('./SpatialSculptureCanvas').then((m) => ({
+    default: m.SpatialSculptureCanvas,
+  }))
+);
 
 interface VisualizationSectionProps {
   onOpenConcept: (project: PortfolioProject) => void;
@@ -70,12 +72,18 @@ export const VisualizationSection: React.FC<VisualizationSectionProps> = ({
 
         {/* Interactive Three.js Architectural Study */}
         <ScrollReveal variant="zoom-in" duration={0.8} className="mb-10 sm:mb-12">
-          <SpatialSculptureCanvas
-            activePreset={cameraPreset}
-            activeMood={lightingMood}
-            onPresetChange={setCameraPreset}
-            onMoodChange={setLightingMood}
-          />
+          <Suspense
+            fallback={
+              <div className="w-full h-[360px] sm:h-[440px] lg:h-[520px] rounded-2xl bg-[#1A1A18] border border-[#D8C9B5]/30 animate-pulse" />
+            }
+          >
+            <SpatialSculptureCanvas
+              activePreset={cameraPreset}
+              activeMood={lightingMood}
+              onPresetChange={setCameraPreset}
+              onMoodChange={setLightingMood}
+            />
+          </Suspense>
         </ScrollReveal>
 
         {/* 5 Original Shillja 3D Visualization Multi-View Boards */}

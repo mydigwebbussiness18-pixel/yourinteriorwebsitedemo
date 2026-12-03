@@ -6,6 +6,18 @@ export const ScrollProgressIndicator: React.FC = () => {
 
   useEffect(() => {
     let rafId: number | null = null;
+    let cachedMaxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    let lastPct = -1;
+
+    const measureMaxScroll = () => {
+      cachedMaxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
 
     const updateProgress = () => {
       rafId = null;
@@ -13,19 +25,22 @@ export const ScrollProgressIndicator: React.FC = () => {
       const track = trackRef.current;
       if (!bar || !track) return;
 
-      const docEl = document.documentElement;
-      const scrollTop =
-        window.scrollY ?? window.pageYOffset ?? docEl.scrollTop ?? 0;
-      const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
-
+      const scrollTop = window.scrollY ?? window.pageYOffset ?? 0;
       let ratio = 0;
-      if (maxScroll > 0) {
-        ratio = scrollTop >= maxScroll - 1 ? 1 : scrollTop / maxScroll;
+      if (cachedMaxScroll > 0) {
+        ratio =
+          scrollTop >= cachedMaxScroll - 1
+            ? 1
+            : scrollTop / cachedMaxScroll;
         ratio = Math.min(1, Math.max(0, ratio));
       }
 
-      bar.style.transform = `scale3d(${ratio}, 1, 1)`;
-      track.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+      bar.style.transform = `scale3d(${ratio.toFixed(4)}, 1, 1)`;
+      const pct = Math.round(ratio * 100);
+      if (pct !== lastPct) {
+        lastPct = pct;
+        track.setAttribute('aria-valuenow', String(pct));
+      }
     };
 
     const scheduleUpdate = () => {
@@ -33,18 +48,24 @@ export const ScrollProgressIndicator: React.FC = () => {
       rafId = window.requestAnimationFrame(updateProgress);
     };
 
+    const handleResizeOrLayout = () => {
+      measureMaxScroll();
+      scheduleUpdate();
+    };
+
+    measureMaxScroll();
     updateProgress();
 
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResizeOrLayout, { passive: true });
 
     const resizeObserver =
       typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => scheduleUpdate())
+        ? new ResizeObserver(handleResizeOrLayout)
         : null;
 
-    if (resizeObserver) {
-      resizeObserver.observe(document.documentElement);
+    if (resizeObserver && document.body) {
+      resizeObserver.observe(document.body);
     }
 
     return () => {
@@ -52,7 +73,7 @@ export const ScrollProgressIndicator: React.FC = () => {
         window.cancelAnimationFrame(rafId);
       }
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('resize', handleResizeOrLayout);
       resizeObserver?.disconnect();
     };
   }, []);
@@ -70,7 +91,7 @@ export const ScrollProgressIndicator: React.FC = () => {
       <div
         ref={barRef}
         style={{ transform: 'scale3d(0, 1, 1)' }}
-        className="h-full w-full origin-left bg-gradient-to-r from-[#A99A89] via-[#B89B68] to-[#D8C9B5] shadow-[0_0_8px_rgba(184,155,104,0.5)] transition-transform duration-100 ease-out motion-reduce:transition-none will-change-transform"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#A99A89] via-[#B89B68] to-[#D8C9B5] will-change-transform"
       />
     </div>
   );
